@@ -1,0 +1,75 @@
+/* Shared full-detail layer. Generic semantics work on new routes and portals.
+   Preserve native state colors, geometry, event handlers and content surfaces.
+   Specific RPG widgets retain their own dimensions and layouts. */
+:root[data-ghrpg-theme][data-ghrpg-pixel="full"] {
+  --overlay-bgColor: var(--rpg-surface);
+  --overlay-borderColor: var(--pixel-edge);
+  --borderRadius-small: 0px;
+  --borderRadius-medium: 0px;
+  --borderRadius-large: 0px;
+}
+:root[data-ghrpg-theme][data-ghrpg-pixel="full"] body {
+  font-family: var(--rpg-menu);
+}
+/* Set the font on native UI text even where Primer declares its own stack.
+   Inherited typography covers custom elements and plain container text. */
+:root[data-ghrpg-theme][data-ghrpg-pixel="full"] :where(h1,h2,h3,h4,h5,h6,p,span,a,li,dt,dd,label,summary,button,select,option,th,td,time,relative-time,small,strong,[role="heading"],[role="menuitem"],[role="tab"],[role="option"],[data-component="Text"],[data-component="ActionList.Item"],[data-component="Button"],[data-component="ActionMenu.Button"],[data-component="PH_Title"],[data-component="Label"],[data-component="CounterLabel"],[data-component="Tooltip"]):not(:is(.markdown-body, .markdown-body *, .markdown-content, .markdown-content *, .rendered-markdown, .rendered-markdown *, .comment-body, .comment-body *, [data-testid="issue-body"], [data-testid="issue-body"] *, [data-testid="comment-body"], [data-testid="comment-body"] *, .user-profile-bio, .user-profile-bio *, .blob-code, .blob-code *, .blob-code-inner, .blob-code-inner *, .blob-wrapper, .blob-wrapper *, .react-code-text, .react-code-text *, .diff-table, .diff-table *, .diff-view, .diff-view *, [data-testid="diff-view"], [data-testid="diff-view"] *, .monaco-editor, .monaco-editor *, .CodeMirror, .CodeMirror *, .cm-editor, .cm-editor *, [contenteditable="true"], [contenteditable="true"] *, pre, pre *, code, code *, kbd, kbd *, samp, samp *, textarea, textarea *)):not(svg *) {
+  font-family: var(--rpg-menu) !important;
+}
+/* Native prose/editor inheritance is explicitly isolated from the shell.
+   A document's own inline fonts and code highlighting remain intact. */
+:root[data-ghrpg-theme][data-ghrpg-pixel="full"] :where(.markdown-body,.markdown-content,.rendered-markdown,.comment-body,[data-testid="issue-body"],[data-testid="comment-body"],.user-profile-bio,[contenteditable="true"],textarea) {
+  font-family: var(--rpg-ui);
+}
+:root[data-ghrpg-theme][data-ghrpg-pixel="full"] :where(pre,code,kbd,samp,.blob-code,.blob-code-inner,.blob-wrapper,.react-code-text,.diff-table,.diff-view,[data-testid="diff-view"],.monaco-editor,.CodeMirror,.cm-editor) {
+  font-family: var(--fontStack-monospace, ui-monospace, SFMono-Regular, Consolas, monospace);
+}
+/* Shared legacy + React Primer + ARIA surfaces, including portals. Inset
+   frames do not change sizing; preserve native position and overflow. */
+:root[data-ghrpg-theme][data-ghrpg-pixel="full"] :where(dialog,[role="dialog"],[role="alertdialog"],.Overlay,[data-component="Overlay"],.dropdown-menu,.SelectMenu-modal,.Popover-message,.Box,.blankslate,.feed-card,[data-component="Card"],[data-component="PageLayout.Pane"],[data-component="Dialog"],[data-component="Popover"],[data-component="AnchoredOverlay"],[role="menu"],[role="listbox"]):not(:is(.markdown-body, .markdown-body *, .markdown-content, .markdown-content *, .rendered-markdown, .rendered-markdown *, .comment-body, .comment-body *, [data-testid="issue-body"], [data-testid="issue-body"] *, [data-testid="comment-body"], [data-testid="comment-body"] *, .user-profile-bio, .user-profile-bio *, .blob-code, .blob-code *, .blob-code-inner, .blob-code-inner *, .blob-wrapper, .blob-wrapper *, .react-code-text, .react-code-text *, .diff-table, .diff-table *, .diff-view, .diff-view *, [data-testid="diff-view"], [data-testid="diff-view"] *, .monaco-editor, .monaco-editor *, .CodeMirror, .CodeMirror *, .cm-editor, .cm-editor *, [contenteditable="true"], [contenteditable="true"] *, pre, pre *, code, code *, kbd, kbd *, samp, samp *, textarea, textarea *)) {
+  border-radius: 0 !important;
+  border-color: var(--pixel-edge);
+}
+:root[data-ghrpg-theme][data-ghrpg-pixel="full"] :where(dialog,[role="dialog"],[role="alertdialog"],.Overlay,[data-component="Overlay"],.dropdown-menu,.SelectMenu-modal,.Popover-message,[data-component="Dialog"],[data-component="Popover"],[data-component="AnchoredOverlay"]):not(:is(.markdown-body, .markdown-body *, .markdown-content, .markdown-content *, .rendered-markdown, .rendered-markdown *, .comment-body, .comment-body *, [data-testid="issue-body"], [data-testid="issue-body"] *, [data-testid="comment-body"], [data-testid="comment-body"] *, .user-profile-bio, .user-profile-bio *, .blob-code, .blob-code *, .blob-code-inner, .blob-code-inner *, .blob-wrapper, .blob-wrapper *, .react-code-text, .react-code-text *, .diff-table, .diff-table *, .diff-view, .diff-view *, [data-testid="diff-view"], [data-testid="diff-view"] *, .monaco-editor, .monaco-editor *, .CodeMirror, .CodeMirror *, .cm-editor, .cm-editor *, [contenteditable="true"], [contenteditable="true"] *, pre, pre *, code, code *, kbd, kbd *, samp, samp *, textarea, textarea *)) {
+  background-color: var(--rpg-surface);
+  box-shadow: inset 0 0 0 2px var(--pixel-inner), inset 0 0 0 3px var(--pixel-edge), 3px 3px 0 var(--rpg-frame-shadow);
+}
+:root[data-ghrpg-theme][data-ghrpg-pixel="full"] :where([role="menu"],[role="listbox"],.ActionList,.SelectMenu-list,.dropdown-menu):not(:is(.markdown-body, .markdown-body *, .markdown-content, .markdown-content *, .rendered-markdown, .rendered-markdown *, .comment-body, .comment-body *, [data-testid="issue-body"], [data-testid="issue-body"] *, [data-testid="comment-body"], [data-testid="comment-body"] *, .user-profile-bio, .user-profile-bio *, .blob-code, .blob-code *, .blob-code-inner, .blob-code-inner *, .blob-wrapper, .blob-wrapper *, .react-code-text, .react-code-text *, .diff-table, .diff-table *, .diff-view, .diff-view *, [data-testid="diff-view"], [data-testid="diff-view"] *, .monaco-editor, .monaco-editor *, .CodeMirror, .CodeMirror *, .cm-editor, .cm-editor *, [contenteditable="true"], [contenteditable="true"] *, pre, pre *, code, code *, kbd, kbd *, samp, samp *, textarea, textarea *)) {
+  background-color: var(--rpg-surface);
+}
+:root[data-ghrpg-theme][data-ghrpg-pixel="full"] :where([role="menuitem"],[role="menuitemcheckbox"],[role="menuitemradio"],[role="option"],.ActionList-item,.ActionList-content,.SelectMenu-item,.dropdown-item,.filter-item,.menu-item,[data-component="ActionList.Item"]):not(:is(.markdown-body, .markdown-body *, .markdown-content, .markdown-content *, .rendered-markdown, .rendered-markdown *, .comment-body, .comment-body *, [data-testid="issue-body"], [data-testid="issue-body"] *, [data-testid="comment-body"], [data-testid="comment-body"] *, .user-profile-bio, .user-profile-bio *, .blob-code, .blob-code *, .blob-code-inner, .blob-code-inner *, .blob-wrapper, .blob-wrapper *, .react-code-text, .react-code-text *, .diff-table, .diff-table *, .diff-view, .diff-view *, [data-testid="diff-view"], [data-testid="diff-view"] *, .monaco-editor, .monaco-editor *, .CodeMirror, .CodeMirror *, .cm-editor, .cm-editor *, [contenteditable="true"], [contenteditable="true"] *, pre, pre *, code, code *, kbd, kbd *, samp, samp *, textarea, textarea *)) {
+  border-radius: 0 !important;
+}
+:root[data-ghrpg-theme][data-ghrpg-pixel="full"] :where([role="menuitem"],[role="option"],.ActionList-content,.SelectMenu-item,.dropdown-item):not([aria-disabled="true"],[disabled]):not(:is(.markdown-body, .markdown-body *, .markdown-content, .markdown-content *, .rendered-markdown, .rendered-markdown *, .comment-body, .comment-body *, [data-testid="issue-body"], [data-testid="issue-body"] *, [data-testid="comment-body"], [data-testid="comment-body"] *, .user-profile-bio, .user-profile-bio *, .blob-code, .blob-code *, .blob-code-inner, .blob-code-inner *, .blob-wrapper, .blob-wrapper *, .react-code-text, .react-code-text *, .diff-table, .diff-table *, .diff-view, .diff-view *, [data-testid="diff-view"], [data-testid="diff-view"] *, .monaco-editor, .monaco-editor *, .CodeMirror, .CodeMirror *, .cm-editor, .cm-editor *, [contenteditable="true"], [contenteditable="true"] *, pre, pre *, code, code *, kbd, kbd *, samp, samp *, textarea, textarea *)):hover {
+  background-color: var(--guild-hover);
+}
+:root[data-ghrpg-theme][data-ghrpg-pixel="full"] :where(button,input,select,[role="button"],[role="tab"],[role="switch"],[data-component="Button"],[data-component="IconButton"],[data-component="ActionMenu.Button"],.btn,.form-control,.form-select,.Label,.State,.Counter,[data-component="Label"],[data-component="CounterLabel"]):not(:is(.markdown-body, .markdown-body *, .markdown-content, .markdown-content *, .rendered-markdown, .rendered-markdown *, .comment-body, .comment-body *, [data-testid="issue-body"], [data-testid="issue-body"] *, [data-testid="comment-body"], [data-testid="comment-body"] *, .user-profile-bio, .user-profile-bio *, .blob-code, .blob-code *, .blob-code-inner, .blob-code-inner *, .blob-wrapper, .blob-wrapper *, .react-code-text, .react-code-text *, .diff-table, .diff-table *, .diff-view, .diff-view *, [data-testid="diff-view"], [data-testid="diff-view"] *, .monaco-editor, .monaco-editor *, .CodeMirror, .CodeMirror *, .cm-editor, .cm-editor *, [contenteditable="true"], [contenteditable="true"] *, pre, pre *, code, code *, kbd, kbd *, samp, samp *, textarea, textarea *)) {
+  border-radius: 0 !important;
+}
+/* Keep primary/danger/status semantics and native control behavior. */
+:root[data-ghrpg-theme][data-ghrpg-pixel="full"] :where(.btn:not(.btn-primary,.btn-danger,.btn-link),[data-component="Button"][data-variant="default"],.Button--secondary,input[type="search"],input[type="text"],select,.form-control,.form-select):not(:is(.markdown-body, .markdown-body *, .markdown-content, .markdown-content *, .rendered-markdown, .rendered-markdown *, .comment-body, .comment-body *, [data-testid="issue-body"], [data-testid="issue-body"] *, [data-testid="comment-body"], [data-testid="comment-body"] *, .user-profile-bio, .user-profile-bio *, .blob-code, .blob-code *, .blob-code-inner, .blob-code-inner *, .blob-wrapper, .blob-wrapper *, .react-code-text, .react-code-text *, .diff-table, .diff-table *, .diff-view, .diff-view *, [data-testid="diff-view"], [data-testid="diff-view"] *, .monaco-editor, .monaco-editor *, .CodeMirror, .CodeMirror *, .cm-editor, .cm-editor *, [contenteditable="true"], [contenteditable="true"] *, pre, pre *, code, code *, kbd, kbd *, samp, samp *, textarea, textarea *)) {
+  border-color: var(--pixel-edge);
+  box-shadow: var(--pixel-control);
+}
+:root[data-ghrpg-theme][data-ghrpg-pixel="full"] :where(input[type="search"],[role="searchbox"],[role="combobox"],input[type="text"],select):not(:is(.markdown-body, .markdown-body *, .markdown-content, .markdown-content *, .rendered-markdown, .rendered-markdown *, .comment-body, .comment-body *, [data-testid="issue-body"], [data-testid="issue-body"] *, [data-testid="comment-body"], [data-testid="comment-body"] *, .user-profile-bio, .user-profile-bio *, .blob-code, .blob-code *, .blob-code-inner, .blob-code-inner *, .blob-wrapper, .blob-wrapper *, .react-code-text, .react-code-text *, .diff-table, .diff-table *, .diff-view, .diff-view *, [data-testid="diff-view"], [data-testid="diff-view"] *, .monaco-editor, .monaco-editor *, .CodeMirror, .CodeMirror *, .cm-editor, .cm-editor *, [contenteditable="true"], [contenteditable="true"] *, pre, pre *, code, code *, kbd, kbd *, samp, samp *, textarea, textarea *)) {
+  font-family: var(--rpg-menu);
+}
+:root[data-ghrpg-theme][data-ghrpg-pixel="full"] :where([role="tooltip"],.tooltipped,.Tooltip,[data-component="Tooltip"]):not(:is(.markdown-body, .markdown-body *, .markdown-content, .markdown-content *, .rendered-markdown, .rendered-markdown *, .comment-body, .comment-body *, [data-testid="issue-body"], [data-testid="issue-body"] *, [data-testid="comment-body"], [data-testid="comment-body"] *, .user-profile-bio, .user-profile-bio *, .blob-code, .blob-code *, .blob-code-inner, .blob-code-inner *, .blob-wrapper, .blob-wrapper *, .react-code-text, .react-code-text *, .diff-table, .diff-table *, .diff-view, .diff-view *, [data-testid="diff-view"], [data-testid="diff-view"] *, .monaco-editor, .monaco-editor *, .CodeMirror, .CodeMirror *, .cm-editor, .cm-editor *, [contenteditable="true"], [contenteditable="true"] *, pre, pre *, code, code *, kbd, kbd *, samp, samp *, textarea, textarea *)) {
+  border-radius: 0;
+  font-family: var(--rpg-menu);
+}
+:root[data-ghrpg-theme][data-ghrpg-pixel="full"] :where(.AppHeader-button,.AppHeader-search,.AppHeader-search-whenRegular,.AppHeader-search-whenNarrow,.Header-link) {
+  border-radius: 0 !important;
+}
+:root[data-ghrpg-theme][data-ghrpg-pixel="full"] :where(img.avatar,img.avatar-user,img[data-testid="avatar"],.avatar img):not(:is(.markdown-body, .markdown-body *, .markdown-content, .markdown-content *, .rendered-markdown, .rendered-markdown *, .comment-body, .comment-body *, [data-testid="issue-body"], [data-testid="issue-body"] *, [data-testid="comment-body"], [data-testid="comment-body"] *, .user-profile-bio, .user-profile-bio *, .blob-code, .blob-code *, .blob-code-inner, .blob-code-inner *, .blob-wrapper, .blob-wrapper *, .react-code-text, .react-code-text *, .diff-table, .diff-table *, .diff-view, .diff-view *, [data-testid="diff-view"], [data-testid="diff-view"] *, .monaco-editor, .monaco-editor *, .CodeMirror, .CodeMirror *, .cm-editor, .cm-editor *, [contenteditable="true"], [contenteditable="true"] *, pre, pre *, code, code *, kbd, kbd *, samp, samp *, textarea, textarea *)) {
+  image-rendering: pixelated;
+  border-radius: 0 !important;
+}
+@media (forced-colors: active) {
+  :root[data-ghrpg-theme][data-ghrpg-pixel="full"] :where(dialog,[role="dialog"],[role="alertdialog"],.Overlay,[data-component="Overlay"],.dropdown-menu,.SelectMenu-modal,.Popover-message):not(:is(.markdown-body, .markdown-body *, .markdown-content, .markdown-content *, .rendered-markdown, .rendered-markdown *, .comment-body, .comment-body *, [data-testid="issue-body"], [data-testid="issue-body"] *, [data-testid="comment-body"], [data-testid="comment-body"] *, .user-profile-bio, .user-profile-bio *, .blob-code, .blob-code *, .blob-code-inner, .blob-code-inner *, .blob-wrapper, .blob-wrapper *, .react-code-text, .react-code-text *, .diff-table, .diff-table *, .diff-view, .diff-view *, [data-testid="diff-view"], [data-testid="diff-view"] *, .monaco-editor, .monaco-editor *, .CodeMirror, .CodeMirror *, .cm-editor, .cm-editor *, [contenteditable="true"], [contenteditable="true"] *, pre, pre *, code, code *, kbd, kbd *, samp, samp *, textarea, textarea *)) {
+    background: Canvas;
+    color: CanvasText;
+    border-color: CanvasText;
+    box-shadow: none;
+  }
+}

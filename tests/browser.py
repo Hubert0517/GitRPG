@@ -653,6 +653,34 @@ with sync_playwright() as playwright, tempfile.TemporaryDirectory() as directory
     expect(drawer.locator("[data-ghrpg-logo-source], .ghrpg-pixel-logo, .ghrpg-pixel-nav-icon")).to_have_count(0)
     drawer.get_by_role("button", name="Close navigation").click()
     popup.get_by_label("RPG Mode", exact=True).check()
+    # Shared semantic layer covers an unrecognized route and dynamically
+    # mounted portals without requiring per-route CSS.
+    page.goto("https://github.com/fernsmith/toolkit/unknown-view")
+    expect(page.locator("html")).to_have_attribute("data-ghrpg-site", "repository")
+    page.evaluate("""() => {
+        const ui = document.createElement('div');
+        ui.id = 'shared-ui-fixture';
+        ui.innerHTML = '<h2>Generic heading</h2><p>Generic text</p><button id="generic-button" style="border-radius:12px">Generic action</button><div role="menu" style="border-radius:8px"><button role="menuitem">Native dropdown item</button></div><div role="dialog" aria-label="Generic overlay" style="border-radius:10px"><p>Generic dialog text</p><input type="search" aria-label="Generic search"></div><div class="markdown-body"><p id="protected-prose" style="font-family:serif">Native prose</p><pre><code id="protected-code" style="font-family:monospace">const x = 1;</code></pre></div><button aria-label="Generic search icon"><svg aria-hidden="true" class="octicon octicon-search" viewBox="0 0 16 16" width="16" height="16"><path d="M1 1H15V15H1Z M4 4V12H12V4Z" fill-rule="evenodd"></path></svg></button>';
+        document.body.append(ui);
+    }""")
+    ui = page.locator("#shared-ui-fixture")
+    for selector in ["h2", "p", "#generic-button", '[role="menuitem"]', '[role="dialog"] p']:
+        assert ui.locator(selector).first.evaluate("(n) => getComputedStyle(n).fontFamily.includes('GitRPG Pixel')"), selector
+    for selector in ["#generic-button", '[role="menu"]', '[role="dialog"]']:
+        assert ui.locator(selector).evaluate("(n) => getComputedStyle(n).borderRadius") == "0px", selector
+    for selector in ["#protected-prose", "#protected-code"]:
+        assert ui.locator(selector).evaluate("(n) => !getComputedStyle(n).fontFamily.includes('GitRPG Pixel')"), selector
+    expect(ui.locator(".ghrpg-pixel-nav-icon")).to_have_count(1)
+    ui.get_by_role("searchbox", name="Generic search").fill("native search")
+    expect(ui.get_by_role("searchbox", name="Generic search")).to_have_value("native search")
+    capture(page, "pixel-shared-components.png")
+    popup.get_by_label("Pixel art", exact=True).select_option("subtle")
+    expect(page.locator("html")).to_have_attribute("data-ghrpg-pixel", "subtle")
+    expect(ui.locator(".ghrpg-pixel-nav-icon")).to_have_count(0)
+    assert ui.locator("#generic-button").evaluate("(n) => getComputedStyle(n).borderRadius") == "12px"
+    assert ui.locator("h2").evaluate("(n) => !getComputedStyle(n).fontFamily.includes('GitRPG Pixel')")
+    popup.get_by_label("Pixel art", exact=True).select_option("full")
+    expect(ui.locator(".ghrpg-pixel-nav-icon")).to_have_count(1)
     # Full-site smoke checks: existing native controls stay usable in both themes.
     matrix = {
         "/explore": "explore", "/search": "search", "/notifications": "notifications",
@@ -670,6 +698,8 @@ with sync_playwright() as playwright, tempfile.TemporaryDirectory() as directory
             expect(page.locator("html")).to_have_attribute("data-ghrpg-site", zone)
             expect(page.locator("html")).to_have_attribute("data-ghrpg-theme", mode)
             expect(page.get_by_role("button", name="Native action")).to_be_visible()
+            assert page.get_by_role("button", name="Native action").evaluate("(n) => getComputedStyle(n).fontFamily.includes('GitRPG Pixel')")
+            assert page.get_by_role("button", name="Native action").evaluate("(n) => getComputedStyle(n).borderRadius") == "0px"
             page.get_by_role("textbox", name="Native input").fill("native input works")
             expect(page.get_by_role("textbox", name="Native input")).to_have_value("native input works")
             expect(page.locator(".ghrpg-zone-banner")).to_have_count(0 if zone == "repository" else 1)

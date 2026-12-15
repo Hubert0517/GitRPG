@@ -135,3 +135,6 @@ dialog::backdrop { background: #101918a8; }
 .guild-popup[data-pixel="full"] .switch:checked::after { inset-inline-start: 17px; }
 .guild-popup[data-pixel="full"] dialog { border: 2px solid var(--pixel-edge); box-shadow: var(--pixel-frame); }
 .guild-popup[data-pixel="full"] .row { border-bottom-style: dashed; }
+
+.guild-popup[data-pixel="full"] { font-family: var(--rpg-menu); }
+.guild-popup[data-pixel="full"] :is(p,span,label,small,strong,legend,a,option) { font-family: var(--rpg-menu); }

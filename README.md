@@ -106,3 +106,7 @@ Full detail now extends the pixel font to campaign statistics and links, reposit
 ### v1.7.5 global navigation
 
 Full detail includes pixel typography and framing for the global navigation drawer. Compatible native single-path Octicons are pixelated locally, with original controls and links preserved. Unrecognized dialogs and icons remain native.
+
+### v1.8 unified full pixel interface
+
+Full detail now applies a shared pixel UI layer across routes and dynamically mounted menus, dialogs, overlays, search boxes, controls and navigation. Compatible decorative native icons retain their shapes while becoming pixelated. Source code, diffs, editable content and rendered prose keep their normal typography; authentication remains native. Subtle and Off remove the expanded full-detail layer. Unsupported SVGs and third-party or embedded surfaces are not forcibly transformed.

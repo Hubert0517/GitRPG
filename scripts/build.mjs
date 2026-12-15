@@ -29,7 +29,7 @@ await Promise.all(["manifest.json", "background.js", "settings.js", "model.js", 
   .map(file => cp(`src/${file}`, `dist/${file}`, { recursive: true })));
 if (manifest.version !== JSON.parse(await readFile("package.json", "utf8")).version) throw new Error("Version mismatch");
 
-const styles = await Promise.all(["theme", "profile", "site", "immersive", "pixel-ui"].map(name => readFile(`src/${name}.css`, "utf8")));
+const styles = await Promise.all(["theme", "profile", "site", "immersive", "pixel-ui", "full-ui"].map(name => readFile(`src/${name}.css`, "utf8")));
 await writeFile("dist/theme.css", styles.join("\n"));
 
 // Generate transparent PNGs at exact integer scales from the same pixel grid.

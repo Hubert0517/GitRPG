@@ -146,23 +146,35 @@ export class SiteView {
   #updateLogos(enabled) {
     const candidates = new Map();
     if (enabled) {
-      for (const svg of document.querySelectorAll("svg.octicon-mark-github, [data-ghrpg-global-drawer] svg.octicon")) {
+      // Prioritize logos and the global drawer, then a bounded set of native
+      // navigation/control icons. No scan of arbitrary images or document art.
+      const primary = [...document.querySelectorAll("svg.octicon-mark-github, [data-ghrpg-global-drawer] svg.octicon")];
+      const extra = [...document.querySelectorAll('header svg.octicon, nav svg.octicon, aside svg.octicon, .AppHeader svg.octicon, [role="menu"] svg.octicon, [role="dialog"] svg.octicon, dialog svg.octicon, .Overlay svg.octicon, .dropdown-menu svg.octicon, .SelectMenu-modal svg.octicon, [data-component="Overlay"] svg.octicon, button > svg.octicon, [data-component="IconButton"] svg.octicon')];
+      for (const svg of new Set([...primary, ...extra])) {
+        if (candidates.size >= 96) break;
         const link = svg.parentElement;
         const drawer = svg.closest("[data-ghrpg-global-drawer]");
         const isMark = svg.classList.contains("octicon-mark-github");
         if (!link || link.closest("article, .markdown-body, [data-ghrpg-owned]")) continue;
-        if (drawer) {
+        if (drawer || !isMark) {
           if (!link.matches("a, span, div, button") || link.querySelectorAll("svg").length !== 1
-              || (!isMark && !svg.closest("a[href], button, [role=menuitem]"))) continue;
+              || (!isMark && !svg.closest('a[href], button, [role="menuitem"], [role="tab"]'))) continue;
+          if (!drawer && !isMark) {
+            // Only decorative icons with stable navigation geometry; status,
+            // accessibility-bearing and content icons remain native.
+            if (svg.getAttribute("aria-hidden") !== "true" || ![...svg.classList].some(name =>
+              /^octicon-(?:home|globe|search|three-bars|x|chevron-(?:down|left|right|up)|triangle-down|gear|bell|plus|book|repo|telescope|gift|package|link|filter|kebab-horizontal|person|organization|bookmark|project|comment-discussion|code|terminal|calendar|clock|arrow-(?:left|right)|download|upload|desktop-download)$/.test(name))) continue;
+            if (svg.closest('.diff-table, .blob-code, .monaco-editor, .CodeMirror, .cm-editor, [contenteditable=true], pre, code, [data-ghrpg-site-part="tab"], [data-ghrpg-immersive-part="inventory-row"]')) continue;
+          }
         } else {
           if (!link.matches("a[href]") || !link.closest("header, .AppHeader, .Header, .AppHeader-globalBar, .AppHeader-logo, .GlobalNav")) continue;
           const url = new URL(link.href, location.href);
           if (url.origin !== location.origin || !["/", "/dashboard"].includes(url.pathname)) continue;
         }
-        const geometry = logoGeometry(svg);
-        if (!geometry) continue;
         const rect = svg.getBoundingClientRect();
         if (rect.width < 16 || rect.height < 16 || Math.abs(rect.width - rect.height) > 1) continue;
+        const geometry = logoGeometry(svg);
+        if (!geometry) continue;
         const host = link.getBoundingClientRect();
         const left = rect.left - host.left - link.clientLeft;
         const top = rect.top - host.top - link.clientTop;
