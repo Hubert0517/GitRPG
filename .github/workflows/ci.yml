@@ -31,6 +31,7 @@ jobs:
           name: rpg-browser-screenshots
           path: ${{ runner.temp }}/rpg-screenshots
           if-no-files-found: ignore
+      - run: rm -f artifacts/github-rpg-mode-*.zip
       - run: npm run package
       - uses: actions/upload-artifact@v4
         with:

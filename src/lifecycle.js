@@ -31,6 +31,9 @@ function refresh() {
   }
   theme.apply(settings, media.matches);
   const page = route();
+  root.dataset.ghrpgRoute = page.type;
+  root.dataset.ghrpgVersion = chrome.runtime.getManifest?.()?.version ?? "development";
+  if (page.type !== "profile") calendar = null;
   if (calendarDirty && page.type === "profile") {
     calendar = calendarData();
     calendarDirty = false;
@@ -40,6 +43,10 @@ function refresh() {
     schedule();
     chrome.runtime.sendMessage({ type: "map", value: settings.map }).catch(console.error);
   });
+  root.dataset.ghrpgMapStatus = page.type !== "profile" ? "not-profile"
+    : !settings.map ? "disabled"
+    : !calendar ? "calendar-unavailable"
+    : document.querySelector(".ghrpg-world-canvas") ? "rendered" : "render-pending";
   if (!settings.xp) return;
   const events = evidence(page, calendar).filter(event => !seenEvidence.has(JSON.stringify(event)));
   if (events.length) {
@@ -96,6 +103,9 @@ function deactivate() {
   media.removeEventListener("change", schedule);
   renderer.clear();
   theme.clear();
+  delete root.dataset.ghrpgRoute;
+  delete root.dataset.ghrpgVersion;
+  delete root.dataset.ghrpgMapStatus;
   calendar = null;
 }
 

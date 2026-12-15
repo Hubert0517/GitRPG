@@ -60,3 +60,7 @@ Chromium verified the fixture at desktop width and at 390 pixels, where the map 
 ## Visual refinement
 
 The guild panels now use more distinct green banners, gold framing and compact repository summaries. Campaign vignettes are deterministic original artwork derived from the repository link (not reputation or other activity); native links and metadata remain unchanged. Map terrain, coastal foam, trails and border foliage are refined without changing the date-cell geometry, counts or activity-level mapping. CI pins Ubuntu 24.04 for the Playwright 1.59 Chromium installer and uploads fixture screenshots separately from the extension ZIP. A successful real unpacked-extension CI run remains the verification gate.
+
+## Profile compatibility and diagnostics
+
+Profile routing accepts matching profile metadata independently of decorated nickname text, and has a guarded native profile-link/structure fallback. Calendar counts can be read from explicit count attributes, tooltips and both accessible label relationships; columns are derived from verified consecutive dates rather than presentation indices. The enabled extension exposes local version, route and map-status attributes on the document root, removed on disable. The package version is displayed in the popup. CI removes stale committed archives from its workspace before packaging so each downloadable artifact contains only the current build.

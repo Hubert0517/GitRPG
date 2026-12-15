@@ -12,7 +12,7 @@ const make = (tag, name, value) => {
   return node;
 };
 const campaignSelector = ".pinned-item-list-item";
-const identitySelector = ".vcard-names .p-nickname, .h-card [itemprop=additionalName]";
+const identitySelector = ".vcard-names .p-nickname, .h-card [itemprop=additionalName], .vcard-username, .p-nickname";
 const journalSelector = ".contribution-activity-listing, .js-profile-timeline-activity, .profile-timeline";
 
 function languageSummary(cards) {
@@ -101,7 +101,7 @@ export class ProfileView {
     const native = new Map();
     const additions = new Set();
     const nickname = document.querySelector(identitySelector);
-    const sidebar = nickname?.closest(".h-card, .Layout-sidebar, aside");
+    const sidebar = nickname?.closest(".h-card, .Layout-sidebar, aside") ?? document.querySelector(".h-card");
     const cards = [...document.querySelectorAll(campaignSelector)];
     const pins = cards[0]?.closest(".js-pinned-items-reorder-container")
       ?? cards[0]?.closest(".js-pinned-item-list, .js-pinned-items-reorder-list")?.parentElement;

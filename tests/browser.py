@@ -44,6 +44,13 @@ def profile_calendar(year):
 
 LATE_PROFILE = PROFILE.replace('class="js-yearly-contributions"', 'id="pending-calendar" class="js-yearly-contributions"')
 CALENDARS = {str(year): profile_calendar(year) for year in [2024, 2025]}
+# A decorated nickname must not override matching profile metadata. Simulate a
+# rollout with accessibility-labelled tooltips outside the calendar container
+# and presentation indices that start at a different offset.
+VARIANT = CALENDARS["2025"].replace('class="p-nickname">fernsmith', 'class="p-nickname">fernsmith (they/them)')
+VARIANT = re.sub(r'data-ix="(\d+)"', lambda m: f'data-ix="{int(m[1]) + 1}"', VARIANT)
+VARIANT = re.sub(r'<tool-tip for="([^"]+)">([\s\S]*?)</tool-tip>', lambda m: f'<tool-tip id="tip-{m[1]}">{m[2]}</tool-tip>', VARIANT)
+VARIANT = re.sub(r'(<td[^>]*id="(contribution-day-component-[^"]+)"[^>]*)(>)', r'\1 aria-labelledby="tip-\2"\3', VARIANT)
 
 def fixture(body):
     return f'<!doctype html><html lang="en"><head><meta charset="utf-8">{REPO}</head><body>{NAV}<main>{body}</main></body></html>'
@@ -123,7 +130,9 @@ with sync_playwright() as playwright, tempfile.TemporaryDirectory() as directory
             else:
                 request_route.fulfill(path=file)
         else:
-            markup = LATE_PROFILE if path == "/fernsmith" and url.query == "late" else PAGES.get(path, "Fixture unavailable")
+            markup = (LATE_PROFILE if path == "/fernsmith" and url.query == "late"
+                      else VARIANT if path == "/fernsmith" and url.query == "variant"
+                      else PAGES.get(path, "Fixture unavailable"))
             if DOM_ONLY:
                 inject = ('<link rel="stylesheet" href="/__rpg/tokens.css"><link rel="stylesheet" href="/__rpg/theme.css">'
                           '<script src="/__rpg/shim.js" defer></script><script src="/__rpg/content.js" defer></script>')
@@ -293,6 +302,11 @@ with sync_playwright() as playwright, tempfile.TemporaryDirectory() as directory
     popup.get_by_role("dialog").get_by_role("button", name="Reset progress").click()
     expect(popup.get_by_role("status")).to_have_text("Local progress reset.")
     expect(page.get_by_text("0 XP · local estimate")).to_be_visible()
+    page.goto("https://github.com/fernsmith?variant")
+    expect(page.get_by_role("heading", name="Adventurer Profile")).to_be_visible()
+    expect(page.locator(".ghrpg-world-day")).to_have_count(367)
+    expect(page.locator("html")).to_have_attribute("data-ghrpg-route", "profile")
+    expect(page.locator("html")).to_have_attribute("data-ghrpg-map-status", "rendered")
     assert not errors, errors
     context.close()
     print(f"Chromium ({'DOM harness' if DOM_ONLY else 'unpacked extension'}) passed profile and map, popup and restoration, SPA navigation, quests, XP, import, export, and reset.")

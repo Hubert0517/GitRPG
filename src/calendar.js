@@ -15,7 +15,7 @@ export function calendarData(root = document) {
   if (!table) return null;
   const anchor = table.closest(".js-yearly-contributions") ?? table.parentElement;
   const graph = table.closest(".js-calendar-graph") ?? table;
-  const tips = new Map([...anchor.querySelectorAll("tool-tip[for], [role=tooltip][for]")]
+  const tips = new Map([...root.querySelectorAll("tool-tip[for], [role=tooltip][for]")]
     .map(tip => [tip.getAttribute("for"), tip.textContent.trim()]));
   const rows = [...table.tBodies].flatMap(body => [...body.rows]).filter(row => row.querySelector(daySelector));
   if (rows.length !== 7) return null;
@@ -24,10 +24,12 @@ export function calendarData(root = document) {
     for (const cell of tr.querySelectorAll(daySelector)) {
       const { date, level } = cell.dataset;
       const time = Date.parse(date);
-      const references = (cell.getAttribute("aria-describedby") ?? "").split(/\s+/)
+      const references = [cell.getAttribute("aria-labelledby"), cell.getAttribute("aria-describedby")]
+        .filter(Boolean).join(" ").split(/\s+/)
         .map(id => cell.ownerDocument.getElementById(id)?.textContent.trim()).filter(Boolean);
-      const label = tips.get(cell.id) || cell.getAttribute("aria-label") || cell.title || references.join(" ");
-      const count = contributionCount(cell, label);
+      const labels = [tips.get(cell.id), cell.getAttribute("aria-label"), cell.title, ...references].filter(Boolean);
+      // Do not let a legend or unrelated accessibility label override a valid count.
+      const count = ["" , ...labels].map(label => contributionCount(cell, label)).find(Number.isSafeInteger) ?? null;
       if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(time)
           || new Date(time).toISOString().slice(0, 10) !== date || !/^[0-4]$/.test(level)
           || !Number.isSafeInteger(count) || (count === 0) !== (level === "0")) return null;
@@ -40,8 +42,9 @@ export function calendarData(root = document) {
   for (const [index, cell] of cells.entries()) {
     const position = first.row + index;
     cell.column = Math.floor(position / 7);
-    if (cell.time !== first.time + index * dayLength || cell.row !== position % 7
-        || (cell.index !== undefined && Number(cell.index) !== cell.column)) return null;
+    // data-ix is a presentation index and can be offset in different GitHub rollouts.
+    // Derive the column from the verified consecutive dates and actual weekday rows.
+    if (cell.time !== first.time + index * dayLength || cell.row !== position % 7) return null;
   }
   const columns = cells.at(-1).column + 1;
   const total = anchor.querySelector("#js-contribution-activity-description");

@@ -6,6 +6,7 @@ const character = form.elements.namedItem("character");
 const inputFile = document.querySelector("#import-file");
 const dialog = document.querySelector("#reset-dialog");
 let settings = defaults;
+document.querySelector("#version").textContent = "v" + (chrome.runtime.getManifest?.()?.version ?? "development");
 
 for (const name of Object.keys(classes)) character.add(new Option(name, name));
 

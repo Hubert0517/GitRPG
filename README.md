@@ -8,10 +8,12 @@ GitHub RPG Mode adds a fantasy guild theme to GitHub in Chrome and Edge. It keep
 
 ## Install
 
-1. Download the [packaged ZIP](artifacts/github-rpg-mode-1.1.0.zip) from the delivery or a GitHub Actions artifact and extract it.
+1. Download the newest successful [GitHub Actions artifact](../../actions) named `github-rpg-mode` and extract it (including any inner ZIP). Check that the extracted manifest is version 1.1.1 or later; older committed ZIPs may not contain recent fixes.
 2. Open `chrome://extensions` or `edge://extensions` and enable **Developer mode**.
 3. Choose **Load unpacked**, then select the extracted folder containing `manifest.json`.
 4. Open or reload a GitHub page. Pin **GitHub RPG Mode** from the extensions menu to reach settings.
+
+To update without losing local progress, replace the contents of the same unpacked extension directory with the new package, click Reload in the extensions page, and reload GitHub. Check the version in the popup and enable Adventure map. For local diagnostics on a profile, open DevTools and run `[document.documentElement.dataset.ghrpgVersion, document.documentElement.dataset.ghrpgRoute, document.documentElement.dataset.ghrpgMapStatus]`. These values contain only version and renderer status; no telemetry is sent.
 
 From source, run `npm run build` with Node 22 or newer and select the generated `dist/` folder in step 3. Packaging also requires Python 3.
 
