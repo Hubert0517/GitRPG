@@ -19,9 +19,11 @@ export class ThemeEngine {
     } else {
       this.#applied = undefined;
     }
-    this.#root.dataset.ghrpgTheme = mode;
-    this.#root.dataset.ghrpgPixel = settings.intensity;
-    this.#root.dataset.ghrpgMotion = String(settings.animations);
+    for (const [key, value] of Object.entries({
+      ghrpgTheme: mode, ghrpgPixel: settings.intensity, ghrpgMotion: String(settings.animations)
+    })) {
+      if (this.#root.dataset[key] !== value) this.#root.dataset[key] = value;
+    }
   }
 
   clear() {

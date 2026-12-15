@@ -374,11 +374,16 @@ with sync_playwright() as playwright, tempfile.TemporaryDirectory() as directory
     }""")
     expect(page.locator('[data-ghrpg-immersive-part="inventory-row"]')).to_have_count(2)
     expect(page.locator(".ghrpg-inventory-art")).to_have_count(2)
+    expect(page.get_by_role("navigation", name="Campaign shortcuts")).to_be_visible()
+    expect(page.locator("[data-ghrpg-campaign-shell]")).to_have_attribute("data-ghrpg-campaign-shell", "inline")
+    expect(page.get_by_role("navigation", name="Campaign shortcuts").get_by_role("link", name="Quest Board Issues")).to_have_attribute("href", "/fernsmith/toolkit/issues")
     expect(page.get_by_role("link", name="README.md")).to_have_attribute("href", "/fernsmith/toolkit/blob/main/README.md")
     capture(page, "inventory.png")
     popup.get_by_label("Immersive layout").uncheck()
     expect(page.locator(".ghrpg-inventory-art")).to_have_count(0)
     expect(page.locator("[data-ghrpg-immersive-part]")).to_have_count(0)
+    expect(page.locator(".ghrpg-campaign-rail")).to_have_count(0)
+    expect(page.locator("[data-ghrpg-campaign-shell]")).to_have_count(0)
     expect(page.get_by_role("link", name="README.md")).to_be_visible()
     popup.get_by_label("Immersive layout").check()
     expect(page.locator(".ghrpg-inventory-art")).to_have_count(2)
@@ -403,6 +408,38 @@ with sync_playwright() as playwright, tempfile.TemporaryDirectory() as directory
     expect(page.get_by_role("button", name="Native dashboard action")).to_be_visible()
     popup.get_by_label("Immersive layout").check()
     expect(page.locator(".ghrpg-guild-hall")).to_have_count(1)
+    # Native editor typing must not trigger whole-site redraws. The debug
+    # counters are local and deliberately do not enforce hardware-dependent timing.
+    page.goto("https://github.com/fernsmith/toolkit")
+    expect(page.locator(".ghrpg-campaign-rail")).to_be_visible()
+    page.evaluate("""() => {
+        const shell = document.querySelector('#repo-content-pjax-container');
+        const app = document.createElement('react-app');
+        app.setAttribute('app-name', 'code-view');
+        for (const child of [...shell.children]) {
+            if (!child.hasAttribute('data-ghrpg-owned')) app.append(child);
+        }
+        const editor = document.createElement('div');
+        editor.contentEditable = 'true';
+        editor.id = 'native-editor';
+        app.append(editor);
+        shell.append(app);
+    }""")
+    expect(page.locator("[data-ghrpg-campaign-shell]")).to_have_attribute("data-ghrpg-campaign-shell", "sidebar")
+    page.set_viewport_size({"width": 1536, "height": 1024})
+    capture(page, "campaign-sidebar.png")
+    page.wait_for_timeout(150)
+    before = int(page.locator("html").get_attribute("data-ghrpg-refresh-count"))
+    page.evaluate("() => document.querySelector('#native-editor').textContent = 'typing without rescanning'")
+    page.wait_for_timeout(150)
+    after = int(page.locator("html").get_attribute("data-ghrpg-refresh-count"))
+    assert before == after, (before, after)
+    expect(page.locator("html")).to_have_attribute("data-ghrpg-last-render-ms", re.compile(r"^\d+\.\d$"))
+    popup.get_by_label("Immersive layout").uncheck()
+    expect(page.locator("[data-ghrpg-campaign-shell]")).to_have_count(0)
+    expect(page.locator("react-app[app-name='code-view']")).to_be_visible()
+    popup.get_by_label("Immersive layout").check()
+    expect(page.locator("[data-ghrpg-campaign-shell]")).to_have_attribute("data-ghrpg-campaign-shell", "sidebar")
     assert not errors, errors
     context.close()
     print(f"Chromium ({'DOM harness' if DOM_ONLY else 'unpacked extension'}) passed profile and map, popup and restoration, SPA navigation, quests, XP, import, export, and reset.")

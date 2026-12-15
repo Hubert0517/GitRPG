@@ -65,8 +65,66 @@ function hero(settings) {
   return section;
 }
 
+const campaignTabs = [
+  ["code", "", "Archive", "Code", "chest"],
+  ["issues", "/issues", "Quest Board", "Issues", "scroll"],
+  ["pulls", "/pulls", "Quest Submissions", "Pull requests", "sword"],
+  ["actions", "/actions", "Guild Workshop", "Actions", "rune"],
+  ["projects", "/projects", "Campaign Planner", "Projects", "standard"],
+  ["wiki", "/wiki", "Lore Library", "Wiki", "book"],
+  ["discussions", "/discussions", "Guild Tavern", "Discussions", "lodge"],
+  ["security", "/security", "Guild Defence", "Security", "fortress"],
+  ["insights", "/pulse", "Campaign Records", "Insights", "castle"],
+  ["settings", "/settings", "Configuration", "Settings", "rune"]
+];
+
+function campaignNavigation(page) {
+  const prefix = "/" + page.slug;
+  const links = [...document.querySelectorAll("a[data-tab-item], .UnderlineNav a[href], .AppHeader-localBar a[href]")]
+    .filter(link => !link.closest("[data-ghrpg-owned]"));
+  const tabs = [];
+  for (const [key, suffix, rpg, plain, sprite] of campaignTabs) {
+    const native = links.find(link => {
+      const path = nativePath(link);
+      return path === prefix + suffix || key === "insights" && path === prefix + "/graphs/contributors";
+    });
+    if (native) tabs.push({ key, path: nativePath(native), rpg, plain, sprite });
+  }
+  return tabs;
+}
+
+function campaignRail(page, settings, tabs) {
+  const nav = make("nav", "ghrpg-campaign-rail");
+  nav.setAttribute(owned, "");
+  nav.setAttribute("aria-label", "Campaign shortcuts");
+  const header = make("div", "ghrpg-rail-head");
+  if (settings.intensity !== "off") header.append(pixelIcon("castle", 34));
+  const copy = make("div", "");
+  copy.append(make("small", "", settings.terminology ? "CAMPAIGN" : "REPOSITORY"),
+    make("strong", "", page.repository));
+  header.append(copy);
+  nav.append(header);
+  const list = make("ul", "ghrpg-rail-links");
+  for (const tab of tabs) {
+    const item = make("li", "");
+    const link = make("a", "ghrpg-rail-link");
+    link.href = tab.path;
+    if (tab.key === "code") link.setAttribute("aria-current", "page");
+    if (settings.intensity !== "off") link.append(pixelIcon(tab.sprite, 22));
+    const words = make("span", "");
+    words.append(make("strong", "", settings.terminology ? tab.rpg : tab.plain));
+    if (settings.terminology) words.append(make("small", "", tab.plain));
+    link.append(words);
+    item.append(link);
+    list.append(item);
+  }
+  nav.append(list);
+  return nav;
+}
+
 export class ImmersiveView {
   #hero;
+  #rail;
   #icons = new Map();
   #marks = new Map();
 
@@ -102,7 +160,31 @@ export class ImmersiveView {
       }
     }
 
-    if (zone === "archive" && page.slug && (!page.view || page.view === "tree")) {
+    const archive = zone === "archive" && page.slug && (!page.view || page.view === "tree");
+    const shell = archive ? document.querySelector("#repo-content-pjax-container") : null;
+    const tabs = shell ? campaignNavigation(page) : [];
+    const railSignature = JSON.stringify([page.slug, settings.terminology, settings.intensity, tabs]);
+    if (this.#rail && (!shell || tabs.length < 2 || this.#rail.anchor !== shell
+        || this.#rail.signature !== railSignature || !this.#rail.node.isConnected)) {
+      this.#rail.node.remove();
+      this.#rail.anchor.removeAttribute("data-ghrpg-campaign-shell");
+      this.#rail = null;
+    }
+    if (shell && tabs.length >= 2 && !this.#rail) {
+      const node = campaignRail(page, settings, tabs);
+      shell.prepend(node);
+      this.#rail = { anchor: shell, node, signature: railSignature };
+    }
+    if (this.#rail) {
+      // Only use the two-column shell for a known GitHub code-view mount.
+      // Unknown markup falls back to a horizontal rail; no native nodes move.
+      const app = shell.querySelector(':scope > react-app[app-name="code-view"]');
+      const safe = app && [...shell.children].every(node =>
+        node === app || node === this.#rail.node || node.matches("script, style, template, [hidden]"));
+      const mode = safe ? "sidebar" : "inline";
+      if (shell.getAttribute("data-ghrpg-campaign-shell") !== mode) shell.setAttribute("data-ghrpg-campaign-shell", mode);
+    }
+    if (archive) {
       const prefix = "/" + page.slug + "/";
       for (const row of document.querySelectorAll("tr.react-directory-row, .js-navigation-item")) {
         if (row.closest("article, .markdown-body, [data-ghrpg-owned]")) continue;
@@ -164,13 +246,16 @@ export class ImmersiveView {
       this.#icons.set(target, { node, kind: spec.kind });
     }
     for (const node of this.#marks.keys()) if (!marked.has(node)) node.removeAttribute(part);
-    for (const [node, value] of marked) node.setAttribute(part, value);
+    for (const [node, value] of marked) if (node.getAttribute(part) !== value) node.setAttribute(part, value);
     this.#marks = marked;
   }
 
   clear() {
     this.#hero?.node.remove();
     this.#hero = null;
+    this.#rail?.node.remove();
+    this.#rail?.anchor.removeAttribute("data-ghrpg-campaign-shell");
+    this.#rail = null;
     for (const { node } of this.#icons.values()) node.remove();
     this.#icons.clear();
     for (const node of this.#marks.keys()) node.removeAttribute(part);

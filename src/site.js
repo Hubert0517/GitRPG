@@ -39,8 +39,8 @@ export function siteZone(path, page = {}) {
 }
 
 const tabSprites = {
-  code: "lodge", issues: "standard", pulls: "fortress", actions: "crystal",
-  projects: "standard", wiki: "lodge", security: "fortress", insights: "castle",
+  code: "lodge", issues: "standard", pulls: "fortress", "pull-requests": "fortress", actions: "crystal",
+  projects: "standard", wiki: "lodge", security: "fortress", "security-and-quality": "fortress", insights: "castle",
   settings: "bridge", discussions: "lodge", releases: "castle", repositories: "lodge",
   overview: "standard", stars: "crystal", packages: "lodge"
 };

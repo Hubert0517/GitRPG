@@ -66,3 +66,7 @@ The shared guild theme now extends to GitHub navigation, dashboard, repository a
 ### Immersive layout (v1.3)
 
 Enable **Immersive layout** in the popup for the illustrated Guild Hall, native archive inventory sprites, quest and pull-request accents, and workshop frames. Turn it off to return to the classic RPG skin, or disable RPG Mode to restore GitHub. The guild panorama is decorative, not generated from account statistics. The home shortcuts open normal GitHub destinations; no writes or network requests are performed by the extension.
+
+### Faster startup and campaign navigation (v1.4)
+
+The theme initializes earlier, repeated mutation-driven renders are coalesced, and pixel icons and calendar signatures are reused. On wide repository pages with the supported code-view container, a campaign sidebar appears; other layouts receive an inline rail. Native GitHub tabs and file operations remain available. For local performance diagnostics in DevTools, read `document.documentElement.dataset.ghrpgRefreshCount`, `ghrpgCalendarReads`, `ghrpgLastRenderMs` and `ghrpgMaxRenderMs`. These are per-document diagnostics, not verified speedup percentages. Turn off Immersive layout for the classic layout.

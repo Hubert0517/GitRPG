@@ -14,18 +14,18 @@ function pathOf(link) {
 
 export function route() {
   const [owner, repository, view, id] = location.pathname.split("/").filter(Boolean);
-  const profile = select(document, ".vcard-names .p-nickname, .h-card [itemprop=additionalName], .vcard-username, .p-nickname");
-  const profileMeta = select(document, 'meta[property="profile:username"]')?.content ?? "";
-  const sameOwner = value => value.trim().toLowerCase() === owner?.toLowerCase();
-  // GitHub can decorate the displayed username, or replace the profile header
-  // asynchronously. A matching profile meta tag is independent evidence.
-  const ownProfileLink = all(document, '.h-card a[href], .Layout-sidebar a[href]')
-    .some(link => pathOf(link).toLowerCase() === `/${owner?.toLowerCase()}`);
-  const profileStructure = ownProfileLink && Boolean(select(document,
-    '.js-yearly-contributions, .ContributionCalendar-grid, .js-pinned-items-reorder-container'));
-  if (!repository && owner && accountName.test(owner)
-      && (sameOwner(profileMeta) || sameOwner(text(profile)) || profileStructure)) {
-    return { type: "profile", owner, self: meta("user-login").toLowerCase() === owner.toLowerCase() };
+  // Profile-only selectors are unnecessary on repository and global routes.
+  if (!repository && owner && accountName.test(owner)) {
+    const sameOwner = value => value.trim().toLowerCase() === owner.toLowerCase();
+    const profileMeta = select(document, 'meta[property="profile:username"]')?.content ?? "";
+    const profile = select(document, ".vcard-names .p-nickname, .h-card [itemprop=additionalName], .vcard-username, .p-nickname");
+    const profileStructure = () => Boolean(select(document,
+      '.js-yearly-contributions, .ContributionCalendar-grid, .js-pinned-items-reorder-container'))
+      && all(document, '.h-card a[href], .Layout-sidebar a[href]')
+        .some(link => pathOf(link).toLowerCase() === `/${owner.toLowerCase()}`);
+    if (sameOwner(profileMeta) || sameOwner(text(profile)) || profileStructure()) {
+      return { type: "profile", owner, self: meta("user-login").toLowerCase() === owner.toLowerCase() };
+    }
   }
   const repoMarker = meta("octolytics-dimension-repository_nwo");
   const slug = [owner, repository].join("/");

@@ -45,11 +45,20 @@ export function paintSprite(ctx, name, x, y, scale = 1, flip = false) {
   }
 }
 
+const iconCache = new Map();
+
 export function pixelIcon(name, size = 32, portrait = false) {
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = size;
   canvas.setAttribute("aria-hidden", "true");
   const ctx = canvas.getContext("2d");
+  const key = `${name}:${size}:${portrait}`;
+  const cached = iconCache.get(key);
+  if (ctx && cached) {
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(cached, 0, 0);
+    return canvas;
+  }
   if (ctx && portrait) {
     const sky = ["#91b9bf", "#97c0c1", "#a5c8c3", "#bfd0bd"];
     sky.forEach((color, index) => {
@@ -68,6 +77,12 @@ export function pixelIcon(name, size = 32, portrait = false) {
     const depth = Math.max(...sprite.map(row => row.length));
     const scale = Math.max(1, Math.floor(size / Math.max(depth, sprite.length)));
     paintSprite(ctx, name, Math.floor((size - depth * scale) / 2), Math.floor((size - sprite.length * scale) / 2), scale);
+  }
+  if (ctx && iconCache.size < 48) {
+    const source = document.createElement("canvas");
+    source.width = source.height = size;
+    source.getContext("2d")?.drawImage(canvas, 0, 0);
+    iconCache.set(key, source);
   }
   return canvas;
 }

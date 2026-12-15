@@ -1,4 +1,5 @@
 const dayLength = 86_400_000;
+const weekdayFormat = new Intl.DateTimeFormat("en", { weekday: "short", timeZone: "UTC" });
 const daySelector = "td[data-date], th[data-date], [role=gridcell][data-date]";
 const tableSelector = "table.ContributionCalendar-grid, table.js-calendar-graph-table, table:has([role=gridcell][data-date][data-level])";
 
@@ -15,8 +16,16 @@ export function calendarData(root = document) {
   if (!table) return null;
   const anchor = table.closest(".js-yearly-contributions") ?? table.parentElement;
   const graph = table.closest(".js-calendar-graph") ?? table;
-  const tips = new Map([...root.querySelectorAll("tool-tip[for], [role=tooltip][for]")]
+  const tipSelector = "tool-tip[for], [role=tooltip][for]";
+  const tips = new Map([...anchor.querySelectorAll(tipSelector)]
     .map(tip => [tip.getAttribute("for"), tip.textContent.trim()]));
+  let externalTips;
+  const tooltip = id => {
+    if (tips.has(id)) return tips.get(id);
+    externalTips ??= new Map([...root.querySelectorAll(tipSelector)]
+      .map(tip => [tip.getAttribute("for"), tip.textContent.trim()]));
+    return externalTips.get(id);
+  };
   const rows = [...table.tBodies].flatMap(body => [...body.rows]).filter(row => row.querySelector(daySelector));
   if (rows.length !== 7) return null;
   const cells = [];
@@ -28,8 +37,14 @@ export function calendarData(root = document) {
         .filter(Boolean).join(" ").split(/\s+/)
         .map(id => cell.ownerDocument.getElementById(id)?.textContent.trim()).filter(Boolean);
       const labels = [tips.get(cell.id), cell.getAttribute("aria-label"), cell.title, ...references].filter(Boolean);
-      // Do not let a legend or unrelated accessibility label override a valid count.
-      const count = ["" , ...labels].map(label => contributionCount(cell, label)).find(Number.isSafeInteger) ?? null;
+      // Resolve local counts and accessible references first; scan external
+      // tooltip elements only when the cheaper local sources are insufficient.
+      let count = contributionCount(cell, "");
+      for (const label of labels) {
+        if (Number.isSafeInteger(count)) break;
+        count = contributionCount(cell, label);
+      }
+      if (!Number.isSafeInteger(count)) count = contributionCount(cell, tooltip(cell.id) ?? "");
       if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(time)
           || new Date(time).toISOString().slice(0, 10) !== date || !/^[0-4]$/.test(level)
           || !Number.isSafeInteger(count) || (count === 0) !== (level === "0")) return null;
@@ -49,7 +64,6 @@ export function calendarData(root = document) {
   const columns = cells.at(-1).column + 1;
   const total = anchor.querySelector("#js-contribution-activity-description");
   const years = [...root.querySelectorAll('a[id^="year-link-"], a.js-year-link')].filter(link => /^\d{4}$/.test(link.textContent.trim()));
-  const weekdays = rows.map((_, row) => new Intl.DateTimeFormat("en", { weekday: "short", timeZone: "UTC" })
-    .format(first.time + (row - first.row) * dayLength));
+  const weekdays = rows.map((_, row) => weekdayFormat.format(first.time + (row - first.row) * dayLength));
   return { table, anchor, graph, cells, columns, total, years, weekdays };
 }

@@ -181,13 +181,18 @@ export class AdventureMap {
   #current;
   #failed;
   #staleYear;
+  #signatures = new WeakMap();
 
   update(calendar, settings, toggle, pinAnchor) {
     if (!calendar) {
       this.clear();
       return;
     }
-    const dataSignature = JSON.stringify(calendar.cells.map(({ date, level, count }) => [date, level, count]));
+    let dataSignature = this.#signatures.get(calendar);
+    if (dataSignature === undefined) {
+      dataSignature = JSON.stringify(calendar.cells.map(({ date, level, count }) => [date, level, count]));
+      this.#signatures.set(calendar, dataSignature);
+    }
     const signature = JSON.stringify([settings.map, settings.terminology, settings.intensity,
       dataSignature, calendar.years.map(link => [link.id, link.className])]);
     const current = this.#current;
