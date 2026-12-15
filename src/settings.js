@@ -15,6 +15,7 @@ export const defaults = Object.freeze({
   animations: true,
   xp: true,
   map: true,
+  immersive: true,
   character: "Software Knight",
   rates: { commit: 5, issue: 20, pull: 30, release: 50 },
   difficulty: { easy: ["difficulty: easy"], normal: ["difficulty: normal"], hard: ["difficulty: hard"] }
@@ -23,7 +24,7 @@ export const defaults = Object.freeze({
 export function normalize(source = {}) {
   source = source && typeof source === "object" ? source : {};
   const settings = { ...defaults };
-  for (const key of ["enabled", "terminology", "animations", "xp", "map"]) {
+  for (const key of ["enabled", "terminology", "animations", "xp", "map", "immersive"]) {
     if (typeof source[key] === "boolean") settings[key] = source[key];
   }
   if (["auto", "light", "dark"].includes(source.theme)) settings.theme = source.theme;

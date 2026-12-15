@@ -62,3 +62,7 @@ Set `CHROMIUM` to use an installed Chromium executable. Set `RPG_SCREENSHOTS=doc
 ### Whole-site appearance (v1.2)
 
 The shared guild theme now extends to GitHub navigation, dashboard, repository archive, issues, pull requests, Actions, notifications, search, Explore, settings and other native surfaces. Known secondary routes receive compact guild banners; unknown routes retain their native layout. This is a visual extension, not a replacement for GitHub's editors, authentication, workflow execution or security interfaces.
+
+### Immersive layout (v1.3)
+
+Enable **Immersive layout** in the popup for the illustrated Guild Hall, native archive inventory sprites, quest and pull-request accents, and workshop frames. Turn it off to return to the classic RPG skin, or disable RPG Mode to restore GitHub. The guild panorama is decorative, not generated from account statistics. The home shortcuts open normal GitHub destinations; no writes or network requests are performed by the extension.

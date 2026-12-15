@@ -1,0 +1,96 @@
+/* Immersive components augment native controls rather than cloning workflows. */
+:root[data-ghrpg-theme][data-ghrpg-immersive] .ghrpg-guild-hall {
+  margin: 12px 0 20px;
+  min-width: 0;
+  border: 2px solid var(--rpg-gold);
+  border-radius: 4px;
+  background: var(--rpg-surface);
+  overflow: hidden;
+  box-shadow: 0 3px 0 var(--rpg-line);
+}
+:root[data-ghrpg-theme] .ghrpg-hall-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  position: relative;
+  isolation: isolate;
+  background: var(--rpg-banner);
+  color: var(--rpg-banner-ink);
+}
+:root[data-ghrpg-theme] .ghrpg-hall-landscape {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 1;
+  image-rendering: pixelated;
+  grid-area: 1 / 1;
+}
+:root[data-ghrpg-theme] .ghrpg-hall-copy {
+  grid-area: 1 / 1;
+  align-self: end;
+  padding: 16px 20px;
+  background: linear-gradient(0deg, #152d25f5, #152d25c9 68%, #152d2500);
+}
+:root[data-ghrpg-theme] .ghrpg-hall-copy h2 {
+  margin: 2px 0 4px;
+  font: 700 clamp(22px, 3vw, 34px)/1.1 var(--rpg-heading);
+  color: #ffe6a9;
+}
+:root[data-ghrpg-theme] .ghrpg-hall-copy p { margin: 0; color: #fff4d6; }
+:root[data-ghrpg-theme] .ghrpg-hall-kicker { font-size: 10px; letter-spacing: .18em; font-weight: 700; }
+:root[data-ghrpg-theme] .ghrpg-hall-destinations {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  padding: 12px;
+  border-top: 2px solid var(--rpg-gold);
+}
+:root[data-ghrpg-theme] .ghrpg-hall-link {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 10px;
+  padding: 11px;
+  color: var(--rpg-ink);
+  border: 1px solid var(--rpg-line);
+  background: var(--rpg-paper);
+  border-radius: 3px;
+  text-decoration: none;
+}
+:root[data-ghrpg-theme] .ghrpg-hall-link canvas { flex: 0 0 32px; image-rendering: pixelated; }
+:root[data-ghrpg-theme] .ghrpg-hall-link strong { display: block; color: var(--rpg-pine); font: 700 16px/1.25 var(--rpg-heading); }
+:root[data-ghrpg-theme] .ghrpg-hall-link small { display: block; color: var(--rpg-muted); font-size: 11px; }
+:root[data-ghrpg-theme] .ghrpg-hall-link:hover { border-color: var(--rpg-gold); background: var(--guild-hover); }
+:root[data-ghrpg-theme] .ghrpg-hall-link:focus-visible { outline: 2px solid var(--rpg-pine); outline-offset: 2px; }
+:root[data-ghrpg-theme] [data-ghrpg-immersive-part="hall-panel"] { min-width: 0; }
+:root[data-ghrpg-theme] [data-ghrpg-immersive-part="inventory"] { border-color: var(--rpg-gold); }
+:root[data-ghrpg-theme] [data-ghrpg-immersive-part="inventory"] thead { background: var(--rpg-paper); color: var(--rpg-ink); }
+:root[data-ghrpg-theme] [data-ghrpg-immersive-part="inventory-row"] { background-color: var(--rpg-surface); }
+:root[data-ghrpg-theme] [data-ghrpg-immersive-part="inventory-row"]:nth-child(even) { background-color: var(--rpg-paper); }
+:root[data-ghrpg-theme] [data-ghrpg-immersive-part="inventory-row"]:hover { background-color: var(--guild-hover); }
+:root[data-ghrpg-theme] .ghrpg-inventory-art {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  vertical-align: middle;
+  image-rendering: pixelated;
+  margin-inline-end: 5px;
+}
+:root[data-ghrpg-theme] .ghrpg-replaces-native-icon + svg[aria-hidden="true"] { display: none; }
+:root[data-ghrpg-theme] [data-ghrpg-immersive-part="quest-row"] {
+  box-shadow: inset 3px 0 var(--rpg-gold);
+  background-color: var(--rpg-surface);
+  border-radius: 3px;
+}
+:root[data-ghrpg-theme] [data-ghrpg-immersive-part="quest-row"]:hover { background-color: var(--guild-hover); }
+:root[data-ghrpg-theme] [data-ghrpg-immersive-part="quest-surface"] { border-color: var(--rpg-gold); }
+:root[data-ghrpg-theme] [data-ghrpg-immersive-part="workshop"] { border-color: var(--rpg-gold); }
+@media (max-width: 650px) {
+  :root[data-ghrpg-theme] .ghrpg-hall-destinations { grid-template-columns: minmax(0, 1fr); }
+  :root[data-ghrpg-theme] .ghrpg-hall-copy { padding: 10px 12px; }
+  :root[data-ghrpg-theme] .ghrpg-hall-landscape { aspect-ratio: 2 / 1; object-fit: cover; }
+}
+@media (forced-colors: active) {
+  :root[data-ghrpg-theme] .ghrpg-replaces-native-icon { display: none; }
+  :root[data-ghrpg-theme] .ghrpg-replaces-native-icon + svg[aria-hidden="true"] { display: revert; }
+}

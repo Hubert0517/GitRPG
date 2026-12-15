@@ -7,6 +7,11 @@ const colors = {
 };
 
 const sprites = {
+  chest: ["............","..hhhhhhhh..",".hmaaaaaamh.","hmammmmaamh.","haaaaaaaaaah","hhhhhhhhhhhh","hmmaahaaammh","hmmaahaaammh","hmmaahaaammh",".hhhhhhhhhh."],
+  scroll: ["..hhhhhhhh..",".haaaaaaaah.","hwwwwwwwah..",".hwwwwwwah..",".hwmmmmwah..",".hwwwwwwah..",".hwmmmmwah..",".hwwwwwwah..","..haaaaaaah.","...hhhhhhh.."],
+  book: ["............","..hhhhhhhh..",".httttttthh.","httwwttthmh.","httwwttthmh.","httttttthmh.","httttttthmh.","hhhhhhhhhmh",".hwwwwwwwhh.","..hhhhhhhh.."],
+  rune: ["....aaaa....","...ahhha....","..ahwwha....",".ahwwwwha...","ahwwtwwhha..","ahwtttwhha..","ahwwtwwhha..",".ahwwwwha...","..ahwwha....","...aaaa....."],
+  sword: [".........ii.","........iiw.",".......iiw..","......iiw...",".....iiw....","..a.iiw.....","...aiw......","...haa......","..hm..a.....",".hm.........","hh.........."],
   pine: ["....d....","...dld...","...ltt...","..dlttd..","..lggtt..",".dlgtttd.",".lggtttd.","dggttttdd",".dtdtdtd.","...hm....","...hh...."],
   canopy: ["...dltd...","..dlltld..",".dlgllttd.","dlgtttgttd","dggtgtttdd",".dttddtdd.","...dhhd...","....hh...."],
   lodge: [".....h......","....hor.....","...hooorh...","..hooorror..",".hooorrorrh.","hhhhhhhhhhhh","..mwaawam...","..mahhwam...","..mahmmam...","..mwhhwwm...","..hhhmmhh..."],
@@ -102,6 +107,56 @@ export function campaignIcon(seed, size = 72) {
   for (let i = 0; i < 8; i++) {
     const x = (seed >>> (i * 3)) % 66;
     rect(i % 2 ? "#e6c77b" : "#4f7e4b", x, 63 + i % 5, 2, 1);
+  }
+  return canvas;
+}
+
+/** Decorative guild panorama, generated locally; never represents user activity. */
+export function guildPanorama() {
+  const canvas = document.createElement("canvas");
+  canvas.width = 360;
+  canvas.height = 120;
+  canvas.setAttribute("aria-hidden", "true");
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return canvas;
+  ctx.imageSmoothingEnabled = false;
+  const rect = (color, x, y, w, h) => {
+    ctx.fillStyle = color;
+    ctx.fillRect(x, y, w, h);
+  };
+  rect("#719fb5", 0, 0, 360, 120);
+  rect("#95bfc2", 0, 18, 360, 40);
+  rect("#c8d9ba", 0, 42, 360, 40);
+  for (const [x, y] of [[20, 12], [109, 20], [230, 9], [306, 24]]) {
+    rect("#f7ebcc", x, y, 34, 4);
+    rect("#fff4d8", x + 7, y - 4, 17, 4);
+    rect("#d8dec5", x + 8, y + 4, 21, 2);
+  }
+  for (let x = -25; x < 360; x += 48) paintSprite(ctx, "mountain", x, 28 + (x + 25) % 9, 4);
+  rect("#52794b", 0, 65, 360, 55);
+  rect("#80a45c", 0, 79, 360, 41);
+  for (let y = 80; y < 120; y += 2) {
+    const middle = 188 + Math.round((y - 80) * 1.1);
+    const half = 5 + Math.floor((y - 80) / 2);
+    rect("#a88f61", middle - half - 2, y, half * 2 + 4, 2);
+    rect("#dac48b", middle - half, y, half * 2, 2);
+  }
+  for (let i = 0; i < 34; i++) {
+    const x = (i * 53 + 7) % 350;
+    const y = 63 + i % 9 * 3;
+    if (x > 138 && x < 250) continue;
+    paintSprite(ctx, i % 3 ? "pine" : "canopy", x, y - 14, i % 2 + 1);
+  }
+  paintSprite(ctx, "fortress", 141, 37, 3);
+  paintSprite(ctx, "lodge", 170, 45, 4);
+  paintSprite(ctx, "windmill", 241, 45, 3);
+  paintSprite(ctx, "lodge", 100, 72, 2);
+  paintSprite(ctx, "standard", 219, 79, 2);
+  for (let i = 0; i < 80; i++) {
+    const x = (i * 47 + 13) % 356;
+    const y = 85 + (i * 13) % 34;
+    if (x > 180 && x < 260) continue;
+    rect(i % 5 ? "#65894b" : "#e5d18a", x, y, 2, 1);
   }
   return canvas;
 }

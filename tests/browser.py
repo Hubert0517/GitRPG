@@ -365,6 +365,44 @@ with sync_playwright() as playwright, tempfile.TemporaryDirectory() as directory
     expect(page.get_by_role("button", name="Run workflow")).to_be_visible()
     popup.get_by_label("RPG Mode", exact=True).check()
     expect(page.locator(".ghrpg-zone-banner")).to_have_count(1)
+    # The immersive layout enhances native file rows and actions without replacing them.
+    page.goto("https://github.com/fernsmith/toolkit")
+    page.evaluate("""() => {
+        const table = document.createElement('table');
+        table.innerHTML = '<tbody><tr class="react-directory-row"><td><div class="react-directory-filename-column"><svg class="octicon-file-directory-fill" aria-hidden="true"></svg><a href="/fernsmith/toolkit/tree/main/src">src</a></div></td><td>Source files</td></tr><tr class="react-directory-row"><td><div class="react-directory-filename-column"><svg class="octicon-file" aria-hidden="true"></svg><a href="/fernsmith/toolkit/blob/main/README.md">README.md</a></div></td><td>Documentation</td></tr></tbody>';
+        document.querySelector('#repo-content-pjax-container').append(table);
+    }""")
+    expect(page.locator('[data-ghrpg-immersive-part="inventory-row"]')).to_have_count(2)
+    expect(page.locator(".ghrpg-inventory-art")).to_have_count(2)
+    expect(page.get_by_role("link", name="README.md")).to_have_attribute("href", "/fernsmith/toolkit/blob/main/README.md")
+    capture(page, "inventory.png")
+    popup.get_by_label("Immersive layout").uncheck()
+    expect(page.locator(".ghrpg-inventory-art")).to_have_count(0)
+    expect(page.locator("[data-ghrpg-immersive-part]")).to_have_count(0)
+    expect(page.get_by_role("link", name="README.md")).to_be_visible()
+    popup.get_by_label("Immersive layout").check()
+    expect(page.locator(".ghrpg-inventory-art")).to_have_count(2)
+    page.goto("https://github.com/fernsmith/toolkit/issues")
+    expect(page.locator('[data-ghrpg-immersive-part="quest-row"]')).to_have_count(1)
+    expect(page.get_by_role("link", name="Fix calendar focus")).to_be_visible()
+    capture(page, "quest-board.png")
+    page.evaluate("""() => {
+        history.pushState({}, '', '/dashboard');
+        document.querySelector('meta[name="octolytics-dimension-repository_nwo"]').remove();
+        document.querySelector('main').replaceChildren();
+        const native = document.createElement('button');
+        native.textContent = 'Native dashboard action';
+        document.querySelector('main').append(native);
+    }""")
+    expect(page.get_by_role("region", name="Guild Hall")).to_be_visible()
+    expect(page.locator(".ghrpg-hall-link")).to_have_count(4)
+    expect(page.get_by_role("button", name="Native dashboard action")).to_be_visible()
+    capture(page, "guild-hall.png")
+    popup.get_by_label("Immersive layout").uncheck()
+    expect(page.locator(".ghrpg-guild-hall")).to_have_count(0)
+    expect(page.get_by_role("button", name="Native dashboard action")).to_be_visible()
+    popup.get_by_label("Immersive layout").check()
+    expect(page.locator(".ghrpg-guild-hall")).to_have_count(1)
     assert not errors, errors
     context.close()
     print(f"Chromium ({'DOM harness' if DOM_ONLY else 'unpacked extension'}) passed profile and map, popup and restoration, SPA navigation, quests, XP, import, export, and reset.")

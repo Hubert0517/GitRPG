@@ -98,7 +98,8 @@ export class SiteView {
       this.#tabs.delete(link);
     }
 
-    const anchor = Object.hasOwn(zones, zone) ? visibleAnchor() : null;
+    const immersiveHome = zone === "dashboard" && settings.immersive && Boolean(document.querySelector('meta[name="user-login"]')?.content);
+    const anchor = Object.hasOwn(zones, zone) && !immersiveHome ? visibleAnchor() : null;
     const signature = [zone, settings.terminology, settings.intensity].join(":");
     if (this.#banner && (!anchor || this.#banner.anchor !== anchor || this.#banner.signature !== signature || !this.#banner.node.isConnected)) {
       this.#banner.node.remove();

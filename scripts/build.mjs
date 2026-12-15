@@ -3,7 +3,7 @@ import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 await rm("dist", { recursive: true, force: true });
 await mkdir("dist");
 const manifest = JSON.parse(await readFile("src/manifest.json", "utf8"));
-const modules = ["settings", "model", "github", "calendar", "pixel", "world", "map", "profile", "site", "renderer", "theme", "lifecycle"];
+const modules = ["settings", "model", "github", "calendar", "pixel", "world", "map", "profile", "site", "immersive", "renderer", "theme", "lifecycle"];
 // Static content scripts run in an isolated classic-script world. Each module
 // becomes a closed scope with an explicit export table and local imports.
 const content = await Promise.all(modules.map(async name => {
@@ -20,5 +20,5 @@ await Promise.all(["manifest.json", "background.js", "settings.js", "model.js", 
   .map(file => cp(`src/${file}`, `dist/${file}`, { recursive: true })));
 if (manifest.version !== JSON.parse(await readFile("package.json", "utf8")).version) throw new Error("Version mismatch");
 
-const styles = await Promise.all(["theme", "profile", "site"].map(name => readFile(`src/${name}.css`, "utf8")));
+const styles = await Promise.all(["theme", "profile", "site", "immersive"].map(name => readFile(`src/${name}.css`, "utf8")));
 await writeFile("dist/theme.css", styles.join("\n"));
