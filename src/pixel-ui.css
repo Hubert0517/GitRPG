@@ -234,3 +234,54 @@
 @media (forced-colors: active) {
   :root[data-ghrpg-theme][data-ghrpg-pixel="full"] [data-ghrpg-global-drawer] { background: Canvas !important; color: CanvasText; border-color: CanvasText; }
 }
+
+/* Compact overview: inline metadata rather than tall equal-height columns.
+   A long commit cannot force every statistic to match its height. */
+:root[data-ghrpg-theme] .ghrpg-campaign-panel { margin-block: 8px 12px; }
+:root[data-ghrpg-theme] .ghrpg-campaign-panel .ghrpg-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 12px;
+  padding: 5px 12px;
+  font-size: 16px;
+  line-height: 1.25;
+}
+:root[data-ghrpg-theme] .ghrpg-campaign-name {
+  font-size: 12px;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+:root[data-ghrpg-theme] .ghrpg-campaign-panel .ghrpg-body { padding: 6px 12px; }
+:root[data-ghrpg-theme] .ghrpg-campaign-panel .ghrpg-fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin: 0;
+}
+:root[data-ghrpg-theme] .ghrpg-campaign-panel .ghrpg-field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 5px;
+  padding-inline-start: 6px;
+  min-width: 0;
+  max-width: 100%;
+}
+:root[data-ghrpg-theme] .ghrpg-campaign-panel .ghrpg-field :is(dt,dd) {
+  font-size: 13px;
+  line-height: 1.35;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+:root[data-ghrpg-theme] .ghrpg-campaign-panel .ghrpg-field dt::after { content: ":"; }
+:root[data-ghrpg-theme] .ghrpg-campaign-panel .ghrpg-campaign-recent {
+  flex: 1 0 100%;
+  box-sizing: border-box;
+  border-inline-start: 0;
+  border-top: 1px solid var(--rpg-line);
+  padding: 4px 0 0;
+}
+:root[data-ghrpg-theme] .ghrpg-campaign-recent dd { flex: 1 1 180px; }

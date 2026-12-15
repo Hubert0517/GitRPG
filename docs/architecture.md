@@ -126,3 +126,7 @@ The new full-ui.css is appended after route-specific styling. Full detail uses a
 ## v1.8.1 compact profile and release preparation
 
 The decorative character portrait and caption are no longer mounted on profile pages. The native profile identity, progression, campaign artwork and contribution map remain. Existing character preferences are retained for backward compatibility in settings. Tagged CI runs can create a draft release only after the full verify job succeeds; the artifact version is validated and a SHA-256 checksum accompanies the ZIP. No ordinary push publishes a release or changes repository visibility. See docs/release.md and PRIVACY.md.
+
+## v1.8.2 compact repository overview
+
+The repository overview combines the title and repository name into a compact header. Linked metadata uses a wrapping inline layout rather than equal-height grid columns. Recent activity occupies a separate wrapping row, avoiding stretching the other fields. The redundant no-data milestone note is removed; available progress retains its explicit percentage label. No data or destination links are removed. Browser coverage checks a desktop height budget, narrow-screen overflow, typography and native navigation.

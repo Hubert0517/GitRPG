@@ -47,8 +47,8 @@ function list(parent, items) {
   });
 }
 
-function field(parent, key, value) {
-  const group = element("div", "ghrpg-field");
+function field(parent, key, value, extraClass = "") {
+  const group = element("div", `ghrpg-field ${extraClass}`.trim());
   group.append(element("dt", "", key));
   const content = element("dd");
   if (Array.isArray(value)) list(content, value);
@@ -60,7 +60,8 @@ function field(parent, key, value) {
 function campaign(data, page, settings) {
   const root = panel(label(settings, "Repository overview", "Adventure Campaign"), "ghrpg-campaign-panel");
   const content = element("div", "ghrpg-body");
-  content.append(element("h3", "", data.name));
+  const name = element("span", "ghrpg-campaign-name", data.name);
+  root.querySelector(".ghrpg-title").append(name);
   const fields = element("dl", "ghrpg-fields ghrpg-campaign-fields");
   const prefix = `/${page.slug}`;
   if (data.hasIssues) field(fields, label(settings, "Open issues", "Open quests"), [
@@ -72,13 +73,10 @@ function campaign(data, page, settings) {
     { label: "All milestones", path: `${prefix}/milestones` }
   ]);
   field(fields, label(settings, "Release history", "Achievements"), [...data.releases, { label: "All releases", path: `${prefix}/releases` }]);
-  field(fields, "Recent activity", [...data.commits.slice(0, 1), { label: "Commit history", path: data.history }]);
   if (data.stars) field(fields, label(settings, "Stars", "Reputation"), [{ label: data.stars, path: `${prefix}/stargazers` }]);
   if (data.forks) field(fields, "Forks", [{ label: data.forks, path: `${prefix}/forks` }]);
+  field(fields, "Recent activity", [...data.commits.slice(0, 1), { label: "Commit history", path: data.history }], "ghrpg-campaign-recent");
   content.append(fields);
-  if (data.hasIssues && !data.chapters.some(chapter => chapter.progress !== null)) {
-    content.append(element("p", "ghrpg-muted", "Milestone progress uses the share of issues closed when GitHub shows both counts."));
-  }
   root.append(content);
   return root;
 }

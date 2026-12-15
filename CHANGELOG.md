@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.8.2
+
+- Compact repository overview: inline linked statistics, a combined heading, and a separate recent activity row that wraps on narrow screens.
+
 ## 1.8.1
 
 - Remove the decorative character portrait and its class caption from profile pages, keeping native profile information, local progression, campaign cards and the Adventure Map.
