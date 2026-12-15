@@ -49,3 +49,7 @@ Load `dist/` for local development. The packaged ZIP contains a root-level manif
 [Changelog](CHANGELOG.md) · [Architecture](docs/architecture.md) · [Privacy policy](PRIVACY.md) · [Release checklist](docs/release.md)
 
 MIT license; bundled Pixelify Sans is separately licensed under SIL OFL 1.1 (see `src/assets/fonts/`). GitRPG is an independent project, not affiliated with GitHub.
+
+## Release kit
+
+Successful CI runs generate `gitrpg-release-kit` with the installable ZIP, SHA-256 checksum, current browser-fixture screenshots, offline landing page and [store listing draft](docs/store-listing.md). The website is a local preview until separately deployed. See the [release checklist](docs/release.md) for manual draft creation and public launch requirements.

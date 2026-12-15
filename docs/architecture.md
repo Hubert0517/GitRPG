@@ -130,3 +130,7 @@ The decorative character portrait and caption are no longer mounted on profile p
 ## v1.8.2 compact repository overview
 
 The repository overview combines the title and repository name into a compact header. Linked metadata uses a wrapping inline layout rather than equal-height grid columns. Recent activity occupies a separate wrapping row, avoiding stretching the other fields. The redundant no-data milestone note is removed; available progress retains its explicit percentage label. No data or destination links are removed. Browser coverage checks a desktop height budget, narrow-screen overflow, typography and native navigation.
+
+## Release kit
+
+The existing verification pipeline now captures five 1280x800 fixture screenshots using the actual browser viewport, generates an offline landing page from local assets, and assembles a private review kit after the extension package passes. Screenshots are test fixtures, not authenticated live-page evidence. A main-branch manual dispatch with an explicit draft flag can also create a version-matched draft after verification; normal pushes cannot publish. No extension runtime changes or new permissions.

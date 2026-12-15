@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="GitRPG is an independent pixel-art interface for GitHub.">
+  <title>GitRPG — Your code. Your adventure.</title>
+  <link rel="icon" href="assets/brand-128.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="nav wrap">
+    <a class="brand" href="#top"><img src="assets/brand-128.png" alt="" width="32" height="32"> GitRPG</a>
+    <nav aria-label="Main navigation"><a href="#features">Features</a><a href="#install">Install</a><a href="privacy.html">Privacy</a></nav>
+  </header>
+  <main id="top" class="wrap">
+    <section class="hero">
+      <div class="intro">
+        <p class="eyebrow">AN INDEPENDENT BROWSER EXTENSION</p>
+        <h1>Your code.<br>Your adventure.</h1>
+        <p>Turn GitHub into a cozy pixel-art RPG. Explore your contribution history, navigate campaigns, and keep your real development workflow intact.</p>
+        <a class="button" href="https://github.com/Hubert0517/GitRPG/releases">View releases</a>
+        <a class="secondary" href="#install">Installation guide</a>
+        <p class="note">Preview build. Releases require repository access until public launch.</p>
+      </div>
+      <figure class="preview">
+        <img src="screenshots/profile.png" alt="Actual GitRPG browser fixture showing the contribution adventure map" width="1280" height="800">
+        <figcaption>Verified browser fixture · demonstration account</figcaption>
+      </figure>
+    </section>
+    <section id="features">
+      <h2>Choose your next adventure</h2>
+      <div class="cards">
+        <article><span class="index">01</span><h3>Adventure Map</h3><p>Explore a deterministic map built from real contribution dates and counts.</p></article>
+        <article><span class="index">02</span><h3>Campaign Archives</h3><p>Pixel inventory icons and compact repository navigation, with native links preserved.</p></article>
+        <article><span class="index">03</span><h3>Day &amp; Night</h3><p>Choose a parchment guild or a twilight palette, and adjust pixel detail.</p></article>
+        <article><span class="index">04</span><h3>Local Progress</h3><p>Optional XP and achievements stay in browser storage. No extension-operated backend.</p></article>
+      </div>
+    </section>
+    <section id="install" class="panel">
+      <h2>Start your journey</h2>
+      <ol><li>Download a verified extension ZIP from Releases or a successful <a href="https://github.com/Hubert0517/GitRPG/actions">CI run</a>.</li><li>Extract the ZIP and open <code>chrome://extensions</code> or <code>edge://extensions</code>.</li><li>Enable Developer mode, choose Load unpacked, and select the folder containing <code>manifest.json</code>.</li><li>Reload GitHub. Use the extension popup to adjust your theme or return to the native interface.</li></ol>
+      <p>To retain local progress, update the existing unpacked directory instead of uninstalling.</p>
+    </section>
+  </main>
+  <footer class="wrap"><p>GitRPG is independent and not affiliated with GitHub. <a href="privacy.html">Privacy policy</a> · <a href="https://github.com/Hubert0517/GitRPG">Source</a></p></footer>
+</body>
+</html>

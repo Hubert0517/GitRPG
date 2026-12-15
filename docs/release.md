@@ -26,3 +26,7 @@ Obtain the maintainer's approval before changing visibility or publishing the dr
 ## Update
 
 Extract the new ZIP to a temporary directory. Replace the contents of the existing unpacked-extension directory, retaining its path. Reload the extension and GitHub. Export preferences first; uninstalling can remove local progress.
+
+## Review kit and manual draft
+
+A successful CI run also uploads `gitrpg-release-kit` containing the extension ZIP, checksum, store listing draft, 128px icon, five 1280x800 fixture captures and an offline website. Open `website/index.html` after extraction. Review all assets before publication. No site is deployed by this workflow. Alternatively, run Extension CI manually on `main` with `draft_release` enabled to create a draft release after the full verification suite passes. Do not reuse a version tag for another commit. The draft remains unpublished until the maintainer approves it.

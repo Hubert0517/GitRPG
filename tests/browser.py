@@ -106,6 +106,18 @@ def capture(surface, filename):
         path.mkdir(exist_ok=True, parents=True)
         surface.screenshot(path=path / filename, animations="disabled")
 
+def capture_store(page, name):
+    if not SCREENSHOTS:
+        return
+    old = page.viewport_size
+    try:
+        page.set_viewport_size({"width": 1280, "height": 800})
+        page.evaluate("() => document.fonts.ready")
+        capture(page, f"store-{name}.png")
+    finally:
+        page.set_viewport_size(old)
+
+
 with sync_playwright() as playwright, tempfile.TemporaryDirectory() as directory:
     executable = os.environ.get("CHROMIUM")
     browser_args = ["--no-sandbox"]
@@ -254,6 +266,7 @@ with sync_playwright() as playwright, tempfile.TemporaryDirectory() as directory
     page.set_viewport_size({"width": 1536, "height": 1024})
     page.locator("h1").click()
     capture(page, "profile.png")
+    capture_store(page, "profile")
     popup.get_by_label("Pixel art", exact=True).select_option("off")
     expect(page.locator(".ghrpg-portrait, .ghrpg-class-caption")).to_have_count(0)
     expect(page.locator(".ghrpg-card-art")).to_have_count(0)
@@ -388,6 +401,7 @@ with sync_playwright() as playwright, tempfile.TemporaryDirectory() as directory
     expect(page.locator("html")).to_have_attribute("data-ghrpg-site", "actions")
     expect(page.get_by_role("button", name="Run workflow")).to_be_visible()
     capture(page, "workshop.png")
+    capture_store(page, "workshop")
     expect(page.locator(".ghrpg-zone-scene")).to_have_count(1)
     page.set_viewport_size({"width": 620, "height": 850})
     expect(page.locator(".ghrpg-zone-scene")).to_be_hidden()
@@ -422,6 +436,7 @@ with sync_playwright() as playwright, tempfile.TemporaryDirectory() as directory
     for selector in ["#native-prose", "#native-code"]:
         assert page.locator(selector).evaluate("(n) => !getComputedStyle(n).fontFamily.includes('GitRPG Pixel')")
     capture(page, "inventory.png")
+    capture_store(page, "inventory")
     popup.get_by_label("Pixel art", exact=True).select_option("subtle")
     expect(page.locator("html")).to_have_attribute("data-ghrpg-pixel", "subtle")
     assert page.locator(".react-directory-filename-column a").first.evaluate("(n) => !getComputedStyle(n).fontFamily.includes('GitRPG Pixel')")
@@ -452,6 +467,7 @@ with sync_playwright() as playwright, tempfile.TemporaryDirectory() as directory
     expect(page.locator(".ghrpg-hall-link")).to_have_count(4)
     expect(page.get_by_role("button", name="Native dashboard action")).to_be_visible()
     capture(page, "guild-hall.png")
+    capture_store(page, "guild-hall")
     # Theme-specific original art is cached and changes on theme selection.
     popup.locator("#theme").select_option("light")
     expect(page.locator("html")).to_have_attribute("data-ghrpg-theme", "light")
@@ -467,6 +483,7 @@ with sync_playwright() as playwright, tempfile.TemporaryDirectory() as directory
     assert page.locator(".ghrpg-hall-landscape").evaluate("(c) => Array.from(c.getContext('2d').getImageData(0, 0, 1, 1).data)") == [32, 43, 76, 255]
     assert night_art != day_art
     capture(page, "guild-hall-night.png")
+    capture_store(page, "guild-hall-night")
     popup.locator("#intensity").select_option("off")
     expect(page.locator(".ghrpg-hall-landscape")).to_have_count(0)
     popup.locator("#intensity").select_option("full")
