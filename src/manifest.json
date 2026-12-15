@@ -1,0 +1,44 @@
+{
+  "manifest_version": 3,
+  "name": "GitHub RPG Mode",
+  "version": "1.0.0",
+  "description": "An adventure guild theme and local progression for GitHub.",
+  "permissions": [
+    "storage"
+  ],
+  "action": {
+    "default_title": "GitHub RPG Mode",
+    "default_popup": "popup.html",
+    "default_icon": "assets/crest.png"
+  },
+  "icons": {
+    "48": "assets/crest.png"
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://github.com/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "css": [
+        "tokens.css",
+        "theme.css"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "commands": {
+    "toggle-rpg": {
+      "suggested_key": {
+        "default": "Alt+Shift+G"
+      },
+      "description": "Toggle GitHub RPG Mode"
+    }
+  }
+}

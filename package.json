@@ -1,0 +1,14 @@
+{
+  "name": "github-rpg-mode",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "lint": "node scripts/lint.mjs",
+    "test": "node --test --test-isolation=none tests/*.test.js",
+    "test:browser": "python3 tests/browser.py",
+    "package": "npm run build && python3 scripts/package.py"
+  },
+  "engines": { "node": ">=22" }
+}

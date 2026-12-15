@@ -1,0 +1,36 @@
+:root[data-ghrpg-theme], .guild-popup {
+  --rpg-paper: #f7efdf;
+  --rpg-surface: #fff9ed;
+  --rpg-ink: #26332a;
+  --rpg-muted: #59634f;
+  --rpg-line: #cdbb96;
+  --rpg-gold: #9b7738;
+  --rpg-pine: #244b38;
+  --rpg-banner: #213f32;
+  --rpg-banner-ink: #fff4d6;
+  --rpg-link: #365d46;
+  --rpg-heading: Georgia, "Times New Roman", serif;
+  --rpg-ui: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+:root[data-ghrpg-theme="dark"], .guild-popup[data-theme="dark"] {
+  --rpg-paper: #171e2a;
+  --rpg-surface: #202a37;
+  --rpg-ink: #f0e8d5;
+  --rpg-muted: #c4cbbc;
+  --rpg-line: #60645d;
+  --rpg-gold: #d9bb7b;
+  --rpg-pine: #9dc7aa;
+  --rpg-banner: #213f32;
+  --rpg-link: #acdbba;
+}
+@media (prefers-color-scheme: dark) {
+  .guild-popup[data-theme="auto"] {
+    --rpg-paper: #171e2a;
+    --rpg-surface: #202a37;
+    --rpg-ink: #f0e8d5;
+    --rpg-muted: #c4cbbc;
+    --rpg-line: #60645d;
+    --rpg-gold: #d9bb7b;
+    --rpg-link: #acdbba;
+  }
+}

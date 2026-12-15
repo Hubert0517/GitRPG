@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GitHub RPG Mode</title>
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="popup.css">
+  <script type="module" src="popup.js"></script>
+</head>
+<body class="guild-popup" data-theme="auto" data-pixel="full">
+  <header class="masthead">
+    <img src="assets/crest.png" width="27" height="27" alt="">
+    <h1>GitHub RPG Mode</h1>
+  </header>
+  <div class="lodge" aria-hidden="true"></div>
+  <main>
+    <form id="settings" aria-label="Extension settings">
+      <label class="row"><strong>RPG Mode</strong><input name="enabled" type="checkbox" class="switch"></label>
+      <div class="row"><label for="theme">Theme</label>
+        <select id="theme" name="theme"><option value="auto">Automatic</option><option value="light">Light</option><option value="dark">Dark</option></select>
+      </div>
+      <div class="row"><label for="intensity">Pixel art</label>
+        <select id="intensity" name="intensity"><option value="full">Full detail</option><option value="subtle">Subtle</option><option value="off">Off</option></select>
+      </div>
+      <label class="row"><span>Adventure map</span><input name="map" type="checkbox" class="switch"></label>
+      <label class="row"><span>RPG terminology</span><input name="terminology" type="checkbox" class="switch"></label>
+      <label class="row"><span>Animations</span><input name="animations" type="checkbox" class="switch"></label>
+      <label class="row"><span>Local XP</span><input name="xp" type="checkbox" class="switch"></label>
+      <div class="row"><label for="character">Character class</label><select id="character" name="character" aria-describedby="class-description"></select></div>
+      <p id="class-description"></p>
+      <details>
+        <summary>XP rates and difficulty labels</summary>
+        <fieldset id="rates"><legend>XP per verified event</legend></fieldset>
+        <fieldset id="difficulty"><legend>Exact labels, separated by commas</legend></fieldset>
+      </details>
+    </form>
+    <footer>
+      <div class="tools">
+        <button type="button" id="export">Export settings</button>
+        <button type="button" id="import">Import settings</button>
+        <input type="file" id="import-file" hidden accept=".json,application/json">
+      </div>
+      <div class="utility">
+        <button type="button" id="reset">Reset progress</button>
+        <span><kbd id="shortcut">Alt+Shift+G</kbd> toggles mode</span>
+      </div>
+      <p id="status" role="status" aria-live="polite"></p>
+    </footer>
+  </main>
+  <dialog id="reset-dialog">
+    <h2>Reset local progress?</h2>
+    <p>This clears recorded XP and achievements for every account in this browser.</p>
+    <form method="dialog" class="tools">
+      <button value="cancel" autofocus>Cancel</button>
+      <button value="confirm" class="danger">Reset progress</button>
+    </form>
+  </dialog>
+</body>
+</html>
