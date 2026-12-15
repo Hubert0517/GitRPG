@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "GitHub RPG Mode",
-  "version": "1.7.0",
+  "version": "1.7.1",
   "description": "An adventure guild theme and local progression for GitHub.",
   "permissions": [
     "storage"
@@ -31,12 +31,6 @@
         "theme.css"
       ],
       "run_at": "document_start"
-    }
-  ],
-  "web_accessible_resources": [
-    {
-      "resources": ["assets/fonts/PixelifySans.ttf"],
-      "matches": ["https://github.com/*"]
     }
   ],
   "commands": {

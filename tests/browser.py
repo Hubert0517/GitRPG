@@ -139,6 +139,8 @@ with sync_playwright() as playwright, tempfile.TemporaryDirectory() as directory
             markup = (LATE_PROFILE if path == "/fernsmith" and url.query == "late"
                       else VARIANT if path == "/fernsmith" and url.query == "variant"
                       else PAGES.get(path, "Fixture unavailable"))
+            if path == "/fernsmith" and url.query == "font-csp":
+                markup = markup.replace("<head>", '<head><meta http-equiv="Content-Security-Policy" content="font-src \'none\'">')
             if DOM_ONLY:
                 inject = ('<link rel="stylesheet" href="/__rpg/tokens.css"><link rel="stylesheet" href="/__rpg/theme.css">'
                           '<script src="/__rpg/shim.js" defer></script><script src="/__rpg/content.js" defer></script>')
@@ -488,13 +490,16 @@ with sync_playwright() as playwright, tempfile.TemporaryDirectory() as directory
     popup.get_by_label("Immersive layout").check()
     expect(page.locator("[data-ghrpg-campaign-shell]")).to_have_attribute("data-ghrpg-campaign-shell", "sidebar")
     # Phase 5E: pixel frames and bundled font, true downsampled avatars,
-    # and restoration without touching content images.
-    page.goto("https://github.com/fernsmith")
+    # and restoration without touching content images. Block URL-based fonts
+    # to ensure the content script actually loads the local binary FontFace.
+    page.goto("https://github.com/fernsmith?font-csp")
     expect(page.locator(".ghrpg-overworld")).to_be_visible()
     assert page.locator(".ghrpg-overworld").evaluate("(node) => getComputedStyle(node).borderRadius") == "0px"
     assert page.locator(".ghrpg-world-header h2").evaluate("(node) => getComputedStyle(node).fontFamily.includes('GitRPG Pixel')")
-    if not DOM_ONLY:
-        assert page.evaluate("""async () => (await document.fonts.load('600 20px "GitRPG Pixel"')).length > 0""")
+    font_spec = '600 20px "GitRPG Pixel"'
+    assert page.evaluate("(spec) => document.fonts.load(spec).then(faces => faces.some(face => face.status === 'loaded'))", font_spec)
+    assert popup.evaluate("(spec) => document.fonts.load(spec).then(faces => faces.some(face => face.status === 'loaded'))", font_spec)
+    assert page.evaluate("""() => !performance.getEntriesByType('resource').some(entry => entry.name.includes('PixelifySans.ttf'))""")
     page.evaluate("""() => {
         const wrapper = document.createElement('a');
         wrapper.href = '/fernsmith';
@@ -526,10 +531,14 @@ with sync_playwright() as playwright, tempfile.TemporaryDirectory() as directory
     popup.get_by_label("Pixel art", exact=True).select_option("subtle")
     expect(page.locator(".ghrpg-native-portrait")).to_have_count(0)
     assert page.locator(".ghrpg-world-header h2").evaluate("(node) => !getComputedStyle(node).fontFamily.includes('GitRPG Pixel')")
+    assert page.evaluate("""() => ![...document.fonts].some(face => face.family.replaceAll('"', '') === 'GitRPG Pixel')""")
     popup.get_by_label("Pixel art", exact=True).select_option("full")
     expect(avatar).to_have_attribute("data-ghrpg-portrait-source", "")
+    assert page.evaluate("(spec) => document.fonts.load(spec).then(faces => faces.some(face => face.status === 'loaded'))", font_spec)
     popup.get_by_label("RPG Mode", exact=True).uncheck()
     expect(page.locator("[data-ghrpg-portrait-host], [data-ghrpg-portrait-source], .ghrpg-native-portrait")).to_have_count(0)
+    expect(page.locator("html")).not_to_have_attribute("data-ghrpg-theme", re.compile(".+"))
+    assert page.evaluate("""() => ![...document.fonts].some(face => face.family.replaceAll('"', '') === 'GitRPG Pixel')""")
     popup.get_by_label("RPG Mode", exact=True).check()
     expect(page.locator(".ghrpg-overworld")).to_be_visible()
     # Full-site smoke checks: existing native controls stay usable in both themes.

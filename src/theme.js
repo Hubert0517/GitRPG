@@ -1,4 +1,7 @@
+import { PixelFont } from "./font.js";
+
 export class ThemeEngine {
+  #font = new PixelFont();
   #root;
   #original;
   #applied;
@@ -8,6 +11,7 @@ export class ThemeEngine {
   }
 
   apply(settings, prefersDark) {
+    this.#font.apply(settings.intensity === "full");
     const mode = settings.theme === "auto" ? (prefersDark ? "dark" : "light") : settings.theme;
     const native = this.#root.getAttribute("data-color-mode");
     if (native !== this.#applied) this.#original = native;
@@ -27,6 +31,7 @@ export class ThemeEngine {
   }
 
   clear() {
+    this.#font.clear();
     if (this.#applied && this.#root.getAttribute("data-color-mode") === this.#applied) {
       this.#root.setAttribute("data-color-mode", this.#original);
     }

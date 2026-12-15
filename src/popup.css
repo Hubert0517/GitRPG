@@ -1,3 +1,10 @@
+@font-face {
+  font-family: "GitRPG Pixel";
+  src: url("assets/fonts/PixelifySans.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+}
 * { box-sizing: border-box; }
 body {
   width: min(360px, 100vw);

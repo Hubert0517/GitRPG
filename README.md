@@ -86,3 +86,7 @@ Theme changes on loaded pages now synchronize the palette and scene artwork in o
 ### Full pixel UI (v1.7)
 
 Choose **Pixel art → Full detail** for the bundled Pixelify Sans titles, square double frames, bevelled buttons, pixel navigation and original artwork. The **Pixel avatars** option locally downsamples compatible native avatars without changing their source or accessible names. Unsupported layouts retain framed original images. Subtle and Off avoid the new full-detail treatment. README images and code stay readable. Font attribution and the SIL OFL license are included under `src/assets/fonts/` and in the build.
+
+### v1.7.1 font loading hotfix
+
+The content script registers the bundled font from its bytes, without a web font URL. The popup uses its local asset. Full detail enables the font; Subtle/Off and disabling RPG Mode remove the page font registration. No new permission or remote font request is needed.
