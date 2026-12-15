@@ -1,6 +1,7 @@
 import { campaignData, boardData, issueData } from "./github.js";
 import { AdventureMap } from "./map.js";
 import { ProfileView } from "./profile.js";
+import { SiteView } from "./site.js";
 
 const owned = "data-ghrpg-owned";
 const rename = {
@@ -98,6 +99,7 @@ export class Renderer {
   #renamed = new Map();
   #map = new AdventureMap();
   #profile = new ProfileView();
+  #site = new SiteView();
   #rows = new Map();
 
   #mount(key, anchor, signature, create) {
@@ -137,6 +139,7 @@ export class Renderer {
       }
     }
 
+    this.#site.update(page, settings);
     const signature = data => JSON.stringify(data, (key, value) => key === "anchor" ? undefined : value);
     const pinAnchor = this.#profile.update(page, settings, ledger);
     const campaignInfo = page.type === "campaign" ? campaignData(page) : null;
@@ -186,6 +189,7 @@ export class Renderer {
     this.#renamed.clear();
     this.#map.clear();
     this.#profile.clear();
+    this.#site.clear();
     for (const badge of this.#rows.values()) badge.remove();
     this.#rows.clear();
   }

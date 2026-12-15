@@ -1,0 +1,157 @@
+/* Whole-site guild skin. Native controls, editors, dialogs and status colors remain functional. */
+:root[data-ghrpg-theme][data-ghrpg-site]:not([data-ghrpg-site="auth"]) {
+  --guild-panel: var(--rpg-surface);
+  --guild-frame: var(--rpg-line);
+  --guild-hover: #e5e9cf;
+  --guild-nav: #213f32;
+  --guild-nav-ink: #fff1ce;
+  --guild-nav-border: #b89752;
+  --bgColor-emphasis: #315b45;
+  --bgColor-inset: var(--rpg-paper);
+  --bgColor-muted: var(--rpg-surface);
+  --color-canvas-inset: var(--rpg-paper);
+  --color-neutral-muted: #82996b22;
+  --control-bgColor-rest: var(--rpg-surface);
+  --control-bgColor-hover: var(--guild-hover);
+  --control-borderColor-rest: var(--rpg-line);
+  --button-default-bgColor-rest: var(--rpg-surface);
+  --button-default-bgColor-hover: var(--guild-hover);
+  --button-default-borderColor-rest: var(--rpg-line);
+}
+:root[data-ghrpg-theme="dark"][data-ghrpg-site] {
+  --guild-hover: #35483f;
+  --guild-nav: #182e2c;
+  --guild-nav-border: #b8a06b;
+}
+
+/* Global header and native navigation — no overlay or new navigation targets. */
+:root[data-ghrpg-theme][data-ghrpg-site]:not([data-ghrpg-site="auth"]) :is(.AppHeader-globalBar, .Header, .fixture-header) {
+  background: var(--guild-nav) !important;
+  color: var(--guild-nav-ink);
+  border-bottom: 2px solid var(--guild-nav-border);
+}
+:root[data-ghrpg-theme][data-ghrpg-site]:not([data-ghrpg-site="auth"]) :is(.AppHeader-globalBar, .Header) :is(.AppHeader-context-item-label, .AppHeader-context-item, .AppHeader-logo, .Header-link, .AppHeader-search-whenNarrow, .AppHeader-search-whenRegular) {
+  color: var(--guild-nav-ink) !important;
+}
+:root[data-ghrpg-theme][data-ghrpg-site]:not([data-ghrpg-site="auth"]) .AppHeader-globalBar :is(.AppHeader-button, .AppHeader-search) {
+  color: var(--guild-nav-ink) !important;
+  background-color: #ffffff0b;
+  border-color: #b8975270 !important;
+}
+:root[data-ghrpg-theme][data-ghrpg-site]:not([data-ghrpg-site="auth"]) :is(.AppHeader-localBar, .UnderlineNav, .pagehead, .repohead) {
+  background: var(--guild-panel);
+  border-bottom-color: var(--guild-frame);
+}
+:root[data-ghrpg-theme] a[data-ghrpg-site-part="tab"] {
+  align-items: center;
+  gap: 6px;
+}
+:root[data-ghrpg-theme] .ghrpg-tab-art {
+  image-rendering: pixelated;
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  vertical-align: middle;
+  margin-inline-end: 3px;
+}
+:root[data-ghrpg-theme] a[data-ghrpg-site-part="tab"] > svg[aria-hidden="true"] { display: none; }
+:root[data-ghrpg-theme] a[data-ghrpg-site-part="tab"]:is([aria-current="page"], [aria-selected="true"], .selected) {
+  color: var(--rpg-pine);
+  font-weight: 650;
+  box-shadow: inset 0 -2px var(--rpg-gold);
+}
+
+/* Common Primer surfaces and responsive native layouts across GitHub. */
+:root[data-ghrpg-theme][data-ghrpg-site]:not([data-ghrpg-site="auth"]) :is(.Box, .blankslate, .discussion-sidebar-item, .feed-item, .feed-card, .dashboard-feed .card) {
+  border-color: var(--guild-frame);
+  border-radius: 4px;
+}
+:root[data-ghrpg-theme][data-ghrpg-site]:not([data-ghrpg-site="auth"]) :is(.Box, .blankslate, .feed-card, .dashboard-feed .card) {
+  background-color: var(--guild-panel);
+}
+:root[data-ghrpg-theme][data-ghrpg-site]:not([data-ghrpg-site="auth"]) :is(.Box-header, .file-header, .js-file-header) {
+  background-color: var(--rpg-paper);
+  border-color: var(--guild-frame);
+}
+:root[data-ghrpg-theme][data-ghrpg-site]:not([data-ghrpg-site="auth"]) :is(.Box-title, .Subhead-heading, .discussion-sidebar-heading, .gh-header-title, .blankslate-heading) {
+  color: var(--rpg-pine);
+  font-family: var(--rpg-heading);
+}
+:root[data-ghrpg-theme][data-ghrpg-site]:not([data-ghrpg-site="auth"]) :is(.Box-row, .TimelineItem, .discussion-sidebar-item, .Subhead) {
+  border-color: var(--guild-frame);
+}
+:root[data-ghrpg-theme][data-ghrpg-site]:not([data-ghrpg-site="auth"]) :is(.filter-item, .menu-item, .ActionList-item) {
+  border-radius: 3px;
+}
+:root[data-ghrpg-theme][data-ghrpg-site]:not([data-ghrpg-site="auth"]) :is(.filter-item, .menu-item):hover {
+  background-color: var(--guild-hover);
+}
+:root[data-ghrpg-theme][data-ghrpg-site]:not([data-ghrpg-site="auth"]) :is(.filter-item.selected, .filter-item[aria-current="true"], .menu-item.selected, .menu-item[aria-current="page"]) {
+  background-color: var(--rpg-banner);
+  color: var(--rpg-banner-ink);
+  box-shadow: inset 3px 0 var(--rpg-gold);
+}
+:root[data-ghrpg-theme][data-ghrpg-site]:not([data-ghrpg-site="auth"]) :is(.btn, .Button--secondary, .form-control, .form-select) {
+  border-radius: 4px;
+}
+:root[data-ghrpg-theme][data-ghrpg-site]:not([data-ghrpg-site="auth"]) :is(.btn:not(.btn-primary,.btn-danger,.btn-link), .Button--secondary, .form-control, .form-select) {
+  border-color: var(--guild-frame);
+}
+
+/* Route-specific decoration without replacing code, diffs or form controls. */
+:root[data-ghrpg-theme][data-ghrpg-site="archive"] :is(.react-directory-row, .js-navigation-item, .Box-row):hover {
+  background-color: var(--guild-hover);
+}
+:root[data-ghrpg-theme][data-ghrpg-site="archive"] :is(.react-directory-filename-column, .react-directory-row-name-cell) {
+  min-width: 0;
+}
+:root[data-ghrpg-theme][data-ghrpg-site="archive"] :is(.react-directory-row, .js-navigation-item) .octicon-file-directory-fill {
+  color: var(--rpg-gold);
+}
+:root[data-ghrpg-theme][data-ghrpg-site="archive"] :is(.react-directory-row, .js-navigation-item) .octicon-file {
+  color: var(--rpg-pine);
+}
+:root[data-ghrpg-theme][data-ghrpg-site="quests"] :is([data-testid="issues-list-surface"], .js-issues-toolbar),
+:root[data-ghrpg-theme][data-ghrpg-site="pulls"] :is(.js-issues-toolbar, .gh-header),
+:root[data-ghrpg-theme][data-ghrpg-site="actions"] :is(.Box-header, .workflow-list) {
+  border-color: var(--guild-frame);
+}
+:root[data-ghrpg-theme][data-ghrpg-site="dashboard"] :is(.dashboard-sidebar, .dashboard-feed),
+:root[data-ghrpg-theme][data-ghrpg-site="explore"] :is(.explore-pjax-container, .explore-content) {
+  min-width: 0;
+}
+:root[data-ghrpg-theme] .ghrpg-zone-banner {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 12px auto 16px;
+  padding: 10px 16px;
+  width: 100%;
+  max-width: 1280px;
+  min-width: 0;
+  background: var(--rpg-banner);
+  color: var(--rpg-banner-ink);
+  border: 2px solid var(--rpg-gold);
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 2px #ffffff12;
+}
+:root[data-ghrpg-theme] .ghrpg-zone-banner canvas { image-rendering: pixelated; flex: 0 0 36px; }
+:root[data-ghrpg-theme] .ghrpg-zone-banner > div { min-width: 0; }
+:root[data-ghrpg-theme] .ghrpg-zone-name {
+  margin: 0;
+  color: #ffe3a4;
+  font: 700 22px/1.15 var(--rpg-heading);
+  overflow-wrap: anywhere;
+}
+:root[data-ghrpg-theme] .ghrpg-zone-hint { margin: 3px 0 0; font: 400 12px/1.3 var(--rpg-ui); }
+@media (max-width: 650px) {
+  :root[data-ghrpg-theme] .ghrpg-zone-banner { padding: 8px 10px; }
+  :root[data-ghrpg-theme] .ghrpg-zone-name { font-size: 18px; }
+  :root[data-ghrpg-theme] .ghrpg-tab-art { width: 15px; height: 15px; flex-basis: 15px; }
+}
+@media (forced-colors: active) {
+  :root[data-ghrpg-theme] .ghrpg-zone-banner { border-color: CanvasText; }
+  :root[data-ghrpg-theme] .ghrpg-tab-art { display: none; }
+  :root[data-ghrpg-theme] a[data-ghrpg-site-part="tab"] > svg[aria-hidden="true"] { display: revert; }
+}

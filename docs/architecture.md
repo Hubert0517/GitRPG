@@ -68,3 +68,7 @@ Profile routing accepts matching profile metadata independently of decorated nic
 ## Profile alignment
 
 RPG sections share the native main content column. The campaign grid uses equal-width tracks and removes native gutter offsets. When the replacement map is active, the renderer hides the replaced native calendar chrome and responsive year lists and expands the journal to full width. Native contribution settings stay available. All map layout attributes are tracked and restored when switching to the original graph or disabling RPG Mode. Browser regression checks cover duplicated year lists, residual calendar chrome and horizontal alignment.
+
+## Whole-site guild skin
+
+`site.js` classifies routes independently of XP evidence and applies removable route markers, original pixel-art navigation icons, and a compact guild banner on known secondary routes. `site.css` extends the RPG palette to native Primer headers, surfaces, lists and controls. Native navigation, forms, code and diffs remain in place; unknown routes receive the shared visual skin rather than invented data. Authentication routes receive no new site decorations. The build includes the new module and CSS without runtime dependencies. Browser tests verify route changes, native workflow controls and removal of injected decorations.

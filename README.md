@@ -58,3 +58,7 @@ Set `CHROMIUM` to use an installed Chromium executable. Set `RPG_SCREENSHOTS=doc
 ## License and assets
 
 [MIT](LICENSE). The Canvas overworld, sprites, portrait, crest, and lodge are original project artwork. The popup raster assets are reproducible with `python3 scripts/art.py`. No third-party visual assets or web fonts ship in the package. GitHub pages continue to display their native branding and user content.
+
+### Whole-site appearance (v1.2)
+
+The shared guild theme now extends to GitHub navigation, dashboard, repository archive, issues, pull requests, Actions, notifications, search, Explore, settings and other native surfaces. Known secondary routes receive compact guild banners; unknown routes retain their native layout. This is a visual extension, not a replacement for GitHub's editors, authentication, workflow execution or security interfaces.
