@@ -117,6 +117,10 @@ export class ProfileView {
     }
     if (pins) {
       native.set(pins, "campaigns");
+      const grid = [...pins.querySelectorAll("ol, ul")].find(node =>
+        cards.every(card => node.contains(card)) && [...node.children].every(child =>
+          cards.some(card => child === card || child.contains(card))));
+      if (grid) native.set(grid, "campaign-grid");
       const heading = pins.querySelector("h2");
       if (heading) native.set(heading, "campaign-heading");
       if (settings.terminology && heading) {

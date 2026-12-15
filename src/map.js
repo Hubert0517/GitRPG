@@ -2,6 +2,56 @@ import { pixelIcon } from "./pixel.js";
 import { paintWorld, terrainNames, terrainSprites, worldSize } from "./world.js";
 
 const replacement = "data-ghrpg-map-source";
+const layout = "data-ghrpg-map-layout";
+
+// Keep native settings and actions accessible. Collapse only the calendar
+// chrome replaced by the map, and restore every touched node on disable.
+function alignNativeCalendar(calendar, current) {
+  const hidden = new Set();
+  const styled = new Map();
+  const hide = node => { if (node) hidden.add(node); };
+  const style = (node, value) => { if (node) styled.set(node, value); };
+  hide(calendar.graph);
+  hide(calendar.total);
+  const wrapper = calendar.graph.closest(".graph-before-activity-overview");
+  const interactive = 'a[href], button, input, select, summary, [role="button"], [role="menuitem"]';
+  const outsideGraph = node => [...node.querySelectorAll(interactive)].filter(control =>
+    !calendar.graph.contains(control) && !calendar.total?.contains(control)
+    && !/^Skip to contributions year list$/i.test(control.textContent.trim()));
+  if (wrapper && calendar.anchor.contains(wrapper)) {
+    if (!outsideGraph(wrapper).length) hide(wrapper);
+    else style(wrapper, "calendar-chrome");
+  }
+  for (const link of calendar.anchor.querySelectorAll("a[href]")) {
+    if (/^Skip to contributions year list$/i.test(link.textContent.trim())) hide(link);
+  }
+  if (calendar.anchor !== calendar.graph) {
+    if (!outsideGraph(calendar.anchor).length) hide(calendar.anchor);
+    else {
+      style(calendar.anchor, "calendar-chrome");
+      const header = calendar.total?.parentElement;
+      if (header && header !== calendar.anchor && calendar.anchor.contains(header)) style(header, "calendar-chrome");
+    }
+  }
+  if (calendar.years.length) {
+    // GitHub can render separate desktop and mobile lists. Hide their
+    // containers, not only the first shared list, after replacing the selector.
+    for (const link of calendar.years) {
+      const container = link.closest(".js-profile-timeline-year-list, #year-list-container")
+        ?? link.closest("ul, ol");
+      if (container && !container.contains(calendar.table)) hide(container);
+    }
+    const activity = document.querySelector("#js-contribution-activity");
+    if (activity && calendar.years.some(link => activity.contains(link))) style(activity, "activity");
+    for (const node of document.querySelectorAll(".js-profile-timeline-year-list")) {
+      if (activity?.contains(node) && !node.querySelector(interactive)) hide(node);
+    }
+  }
+  for (const node of hidden) node.setAttribute(replacement, "");
+  for (const [node, value] of styled) node.setAttribute(layout, value);
+  current.hidden = hidden;
+  current.styled = styled;
+}
 const formatDay = new Intl.DateTimeFormat("en", { dateStyle: "long", timeZone: "UTC" });
 const formatMonth = new Intl.DateTimeFormat("en", { month: "short", timeZone: "UTC" });
 const formatCount = new Intl.NumberFormat();
@@ -160,15 +210,13 @@ export class AdventureMap {
     heading.prepend(pixelIcon("standard", 25));
     header.append(heading);
     const controls = make("div", "ghrpg-world-controls");
-    if (rendered && calendar.years.length > 1) {
+    if (rendered && calendar.years.length) {
       const years = make("select");
       years.setAttribute("aria-label", "Contribution year");
       const activeYear = calendar.years.find(link => link.matches(".selected, [aria-current=page], [aria-current=true]"))?.textContent.trim()
         || calendar.cells.at(-1).date.slice(0, 4);
-      for (const link of calendar.years) {
-        const year = link.textContent.trim();
-        years.add(new Option(year, year, false, year === activeYear));
-      }
+      const uniqueYears = [...new Set(calendar.years.map(link => link.textContent.trim()))];
+      for (const year of uniqueYears) years.add(new Option(year, year, false, year === activeYear));
       years.addEventListener("change", () => {
         const native = calendar.years.find(link => link.textContent.trim() === years.value);
         if (!native) return;
@@ -191,19 +239,7 @@ export class AdventureMap {
     anchor.before(section);
     if (!section.isConnected) return;
     this.#current = { root: section, calendar, signature };
-    if (rendered) {
-      calendar.graph.setAttribute(replacement, "");
-      calendar.total?.setAttribute(replacement, "");
-      // The map's year select calls the original links. Their container stays in
-      // place for GitHub to update, and is restored with the calendar.
-      if (calendar.years.length > 1) {
-        const yearList = calendar.years[0].closest("#year-list-container") ?? calendar.years[0].closest("ul, ol");
-        if (yearList && calendar.years.every(link => yearList.contains(link))) {
-          yearList.setAttribute(replacement, "");
-          this.#current.yearList = yearList;
-        }
-      }
-    }
+    if (rendered) alignNativeCalendar(calendar, this.#current);
     if (refocusYear) controls.querySelector("select")?.focus({ preventScroll: true });
     else if (focused) button.focus();
   }
@@ -222,9 +258,8 @@ export class AdventureMap {
     const current = this.#current;
     if (!current) return;
     current.root.remove();
-    current.calendar.graph.removeAttribute(replacement);
-    current.calendar.total?.removeAttribute(replacement);
-    current.yearList?.removeAttribute(replacement);
+    for (const node of current.hidden ?? []) node.removeAttribute(replacement);
+    for (const node of current.styled?.keys() ?? []) node.removeAttribute(layout);
     this.#current = null;
   }
 }

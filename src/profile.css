@@ -325,3 +325,84 @@
   :root[data-ghrpg-theme] .ghrpg-card-art { flex-basis: 58px; }
   :root[data-ghrpg-theme] .ghrpg-card-art canvas { width: 56px; height: 56px; }
 }
+
+/* Profile layout: one content column and a consistent spacing/border rhythm. */
+:root[data-ghrpg-theme] :is(.ghrpg-overworld, [data-ghrpg-profile-part="campaigns"], [data-ghrpg-profile-part="journal"]) {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin-inline: 0 !important;
+}
+:root[data-ghrpg-theme] [data-ghrpg-profile-part="campaigns"] { margin-block: 0 20px; }
+:root[data-ghrpg-theme] [data-ghrpg-profile-part="campaign-grid"] {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0 !important;
+  padding: 0 !important;
+  list-style: none;
+}
+:root[data-ghrpg-theme] [data-ghrpg-profile-part="campaign-grid"] > li {
+  box-sizing: border-box;
+  width: 100% !important;
+  min-width: 0;
+  max-width: 100%;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+:root[data-ghrpg-theme] [data-ghrpg-profile-part="campaign"] {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 92px;
+  height: 100%;
+  align-items: center;
+  border-radius: 3px;
+}
+:root[data-ghrpg-theme] [data-ghrpg-profile-part="campaign"] .pinned-item-list-item-content {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+:root[data-ghrpg-theme] [data-ghrpg-profile-part="campaign"] .pinned-item-desc:empty { display: none !important; }
+:root[data-ghrpg-theme] .ghrpg-card-art { align-self: center; }
+:root[data-ghrpg-theme] :is([data-ghrpg-profile-part="campaign-heading"], [data-ghrpg-profile-part="journal-heading"]) {
+  margin: 0 0 10px !important;
+  font-size: 22px !important;
+}
+:root[data-ghrpg-theme] [data-ghrpg-map-layout="activity"] {
+  width: 100%;
+  min-width: 0;
+  display: flow-root;
+}
+:root[data-ghrpg-theme] [data-ghrpg-map-layout="activity"] [data-ghrpg-profile-part="journal"] {
+  float: none !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 0 16px !important;
+}
+:root[data-ghrpg-theme] [data-ghrpg-map-layout="calendar-chrome"] {
+  border: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  min-height: 0 !important;
+  height: auto !important;
+  padding-block: 0 !important;
+  margin-block: 0 !important;
+}
+:root[data-ghrpg-theme] [data-ghrpg-map-layout="calendar-chrome"] :is(details, [class*="contribution-settings"]) {
+  position: relative !important;
+  inset: auto !important;
+}
+:root[data-ghrpg-theme] .ghrpg-world-controls { flex-wrap: wrap; justify-content: flex-end; }
+:root[data-ghrpg-theme] .ghrpg-world-header { gap: 8px 12px; }
+:root[data-ghrpg-theme] .ghrpg-world-controls .ghrpg-button { white-space: nowrap; }
+:root[data-ghrpg-theme] .ghrpg-portrait { flex-wrap: wrap; align-items: center; justify-content: center; }
+:root[data-ghrpg-theme] .ghrpg-class-caption { max-width: 100%; text-align: center; }
+@media (max-width: 760px) {
+  :root[data-ghrpg-theme] [data-ghrpg-profile-part="campaign-grid"] { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 650px) {
+  :root[data-ghrpg-theme] .ghrpg-world-controls { justify-content: flex-start; }
+}

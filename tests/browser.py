@@ -307,6 +307,48 @@ with sync_playwright() as playwright, tempfile.TemporaryDirectory() as directory
     expect(page.locator(".ghrpg-world-day")).to_have_count(367)
     expect(page.locator("html")).to_have_attribute("data-ghrpg-route", "profile")
     expect(page.locator("html")).to_have_attribute("data-ghrpg-map-status", "rendered")
+    # Reproduce GitHub's outer calendar border and separate responsive year lists.
+    page.evaluate("""() => {
+        const anchor = document.querySelector('.js-yearly-contributions');
+        const graph = anchor.querySelector('.js-calendar-graph');
+        const chrome = document.createElement('div');
+        chrome.className = 'graph-before-activity-overview';
+        graph.before(chrome);
+        chrome.append(graph);
+        const settings = document.createElement('details');
+        settings.innerHTML = '<summary>Contribution settings</summary><button>Native setting</button>';
+        anchor.append(settings);
+        const years = document.querySelector('.fixture-years');
+        years.classList.add('js-profile-timeline-year-list');
+        const duplicate = years.cloneNode(true);
+        duplicate.querySelectorAll('a').forEach(a => a.removeAttribute('id'));
+        duplicate.querySelectorAll('a').forEach(a => a.classList.add('js-year-link'));
+        years.after(duplicate);
+        const journal = document.querySelector('.contribution-activity-listing');
+        const activity = document.createElement('div');
+        activity.id = 'js-contribution-activity';
+        journal.before(activity);
+        activity.append(years, duplicate, journal);
+        journal.style.width = '83.333%';
+        anchor.querySelector('td[data-date]').setAttribute('title', 'refresh calendar');
+    }""")
+    expect(page.locator(".graph-before-activity-overview")).to_be_hidden()
+    expect(page.locator(".js-profile-timeline-year-list").first).to_be_hidden()
+    expect(page.locator(".js-profile-timeline-year-list").last).to_be_hidden()
+    expect(page.get_by_text("Contribution settings", exact=True)).to_be_visible()
+    expect(page.locator(".ghrpg-world-controls select option")).to_have_count(2)
+    assert page.evaluate("""() => {
+        const map = document.querySelector('.ghrpg-overworld').getBoundingClientRect();
+        const journal = document.querySelector('[data-ghrpg-profile-part="journal"]').getBoundingClientRect();
+        const cards = document.querySelector('[data-ghrpg-profile-part="campaign-grid"]').getBoundingClientRect();
+        return Math.abs(map.left - cards.left) < 2 && Math.abs(map.right - cards.right) < 2
+            && Math.abs(map.left - journal.left) < 2 && Math.abs(map.right - journal.right) < 2;
+    }""")
+    page.get_by_role("button", name="Show original graph").click()
+    expect(page.locator(".graph-before-activity-overview")).to_be_visible()
+    expect(page.locator(".js-profile-timeline-year-list").first).to_be_visible()
+    expect(page.locator(".js-profile-timeline-year-list").last).to_be_visible()
+    expect(page.locator("[data-ghrpg-map-layout]")).to_have_count(0)
     assert not errors, errors
     context.close()
     print(f"Chromium ({'DOM harness' if DOM_ONLY else 'unpacked extension'}) passed profile and map, popup and restoration, SPA navigation, quests, XP, import, export, and reset.")

@@ -64,3 +64,7 @@ The guild panels now use more distinct green banners, gold framing and compact r
 ## Profile compatibility and diagnostics
 
 Profile routing accepts matching profile metadata independently of decorated nickname text, and has a guarded native profile-link/structure fallback. Calendar counts can be read from explicit count attributes, tooltips and both accessible label relationships; columns are derived from verified consecutive dates rather than presentation indices. The enabled extension exposes local version, route and map-status attributes on the document root, removed on disable. The package version is displayed in the popup. CI removes stale committed archives from its workspace before packaging so each downloadable artifact contains only the current build.
+
+## Profile alignment
+
+RPG sections share the native main content column. The campaign grid uses equal-width tracks and removes native gutter offsets. When the replacement map is active, the renderer hides the replaced native calendar chrome and responsive year lists and expands the journal to full width. Native contribution settings stay available. All map layout attributes are tracked and restored when switching to the original graph or disabling RPG Mode. Browser regression checks cover duplicated year lists, residual calendar chrome and horizontal alignment.
