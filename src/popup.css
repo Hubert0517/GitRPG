@@ -109,3 +109,22 @@ dialog::backdrop { background: #101918a8; }
   background: linear-gradient(110deg, var(--rpg-banner), var(--rpg-banner-edge));
 }
 .guild-popup :focus-visible { outline-color: var(--rpg-focus); }
+
+.guild-popup[data-pixel="full"] .masthead {
+  background: var(--rpg-banner);
+  border: 3px double var(--pixel-inner);
+  box-shadow: inset 0 0 0 2px var(--pixel-edge);
+}
+.guild-popup[data-pixel="full"] :is(h1,h2,button,select,summary,.row > span,.row > label) { font-family: var(--rpg-menu); }
+.guild-popup[data-pixel="full"] h1 { font-size: 22px; }
+.guild-popup[data-pixel="full"] :is(button,select,fieldset,dialog,.switch,input:not(.switch)) { border-radius: 0; }
+.guild-popup[data-pixel="full"] :is(button:not(.utility button),select,input:not(.switch)) {
+  border: 2px solid var(--pixel-edge);
+  box-shadow: var(--pixel-control);
+  font-size: 14px;
+}
+.guild-popup[data-pixel="full"] .switch { border: 2px solid var(--pixel-edge); box-shadow: var(--pixel-control); }
+.guild-popup[data-pixel="full"] .switch::after { border-radius: 0; width: 10px; height: 10px; }
+.guild-popup[data-pixel="full"] .switch:checked::after { inset-inline-start: 17px; }
+.guild-popup[data-pixel="full"] dialog { border: 2px solid var(--pixel-edge); box-shadow: var(--pixel-frame); }
+.guild-popup[data-pixel="full"] .row { border-bottom-style: dashed; }

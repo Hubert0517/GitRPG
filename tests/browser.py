@@ -487,6 +487,51 @@ with sync_playwright() as playwright, tempfile.TemporaryDirectory() as directory
     expect(page.locator("react-app[app-name='code-view']")).to_be_visible()
     popup.get_by_label("Immersive layout").check()
     expect(page.locator("[data-ghrpg-campaign-shell]")).to_have_attribute("data-ghrpg-campaign-shell", "sidebar")
+    # Phase 5E: pixel frames and bundled font, true downsampled avatars,
+    # and restoration without touching content images.
+    page.goto("https://github.com/fernsmith")
+    expect(page.locator(".ghrpg-overworld")).to_be_visible()
+    assert page.locator(".ghrpg-overworld").evaluate("(node) => getComputedStyle(node).borderRadius") == "0px"
+    assert page.locator(".ghrpg-world-header h2").evaluate("(node) => getComputedStyle(node).fontFamily.includes('GitRPG Pixel')")
+    if not DOM_ONLY:
+        assert page.evaluate("""async () => (await document.fonts.load('600 20px "GitRPG Pixel"')).length > 0""")
+    page.evaluate("""() => {
+        const wrapper = document.createElement('a');
+        wrapper.href = '/fernsmith';
+        wrapper.style.cssText = 'display:inline-block;width:32px;height:32px;position:relative';
+        const img = document.createElement('img');
+        img.className = 'avatar';
+        img.alt = 'Native fixture avatar';
+        img.style.cssText = 'display:block;width:32px;height:32px';
+        img.src = '/fixture-avatar.png';
+        wrapper.append(img);
+        document.querySelector('main').append(wrapper);
+        const content = document.createElement('article');
+        content.className = 'markdown-body';
+        const original = img.cloneNode();
+        original.alt = 'Content image';
+        content.append(original);
+        document.querySelector('main').append(content);
+    }""")
+    avatar = page.get_by_alt_text("Native fixture avatar")
+    expect(avatar).to_have_attribute("data-ghrpg-portrait-source", "")
+    expect(avatar.locator("..").locator("canvas")).to_have_attribute("width", "12")
+    expect(page.get_by_alt_text("Content image")).not_to_have_attribute("data-ghrpg-portrait-source", "")
+    popup.get_by_label("Pixel avatars (full detail)").uncheck()
+    expect(page.locator(".ghrpg-native-portrait")).to_have_count(0)
+    expect(avatar).not_to_have_attribute("data-ghrpg-portrait-source", "")
+    popup.get_by_label("Pixel avatars (full detail)").check()
+    expect(avatar).to_have_attribute("data-ghrpg-portrait-source", "")
+    capture(page, "pixel-profile.png")
+    popup.get_by_label("Pixel art", exact=True).select_option("subtle")
+    expect(page.locator(".ghrpg-native-portrait")).to_have_count(0)
+    assert page.locator(".ghrpg-world-header h2").evaluate("(node) => !getComputedStyle(node).fontFamily.includes('GitRPG Pixel')")
+    popup.get_by_label("Pixel art", exact=True).select_option("full")
+    expect(avatar).to_have_attribute("data-ghrpg-portrait-source", "")
+    popup.get_by_label("RPG Mode", exact=True).uncheck()
+    expect(page.locator("[data-ghrpg-portrait-host], [data-ghrpg-portrait-source], .ghrpg-native-portrait")).to_have_count(0)
+    popup.get_by_label("RPG Mode", exact=True).check()
+    expect(page.locator(".ghrpg-overworld")).to_be_visible()
     # Full-site smoke checks: existing native controls stay usable in both themes.
     matrix = {
         "/explore": "explore", "/search": "search", "/notifications": "notifications",

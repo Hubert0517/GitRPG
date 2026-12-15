@@ -1,0 +1,93 @@
+/* Full pixel UI. Scope to known UI surfaces; content, editors and native
+   status colors stay intact. CSS-only frames avoid extra DOM or animation. */
+:root[data-ghrpg-theme][data-ghrpg-pixel="full"] :is(.ghrpg-panel, .ghrpg-overworld, .ghrpg-guild-hall, .ghrpg-campaign-rail, .ghrpg-zone-banner, [data-ghrpg-profile-part="sheet"], [data-ghrpg-profile-part="campaign"], [data-ghrpg-profile-part="journal"]) {
+  border: 2px solid var(--pixel-edge);
+  border-radius: 0 !important;
+  box-shadow: var(--pixel-frame) !important;
+}
+:root[data-ghrpg-theme][data-ghrpg-pixel="full"] :is(.ghrpg-world-header, .ghrpg-sheet-title, .ghrpg-rail-head, .ghrpg-campaign-panel .ghrpg-title) {
+  background: var(--rpg-banner);
+  border-bottom: 4px double var(--pixel-inner);
+  box-shadow: inset 0 2px 0 var(--rpg-banner-edge), inset 2px 0 0 var(--pixel-inner), inset -2px 0 0 var(--pixel-inner);
+}
+:root[data-ghrpg-theme][data-ghrpg-pixel="full"] :is(.ghrpg-title, .ghrpg-world-header h2, .ghrpg-sheet-title, .ghrpg-zone-name, .ghrpg-hall-copy h2, .ghrpg-rail-head strong) {
+  font-family: var(--rpg-heading);
+  font-weight: 600;
+  letter-spacing: .015em;
+  overflow-wrap: anywhere;
+}
+:root[data-ghrpg-theme][data-ghrpg-pixel="full"] :is(.ghrpg-panel h3, .ghrpg-sheet-section h3, .ghrpg-sheet-section h4, .ghrpg-hall-link strong, .ghrpg-rail-link strong, [data-ghrpg-profile-part="campaign-heading"], [data-ghrpg-profile-part="journal-heading"]) {
+  font-family: var(--rpg-heading);
+  font-weight: 600;
+}
+:root[data-ghrpg-theme][data-ghrpg-pixel="full"] :is(.ghrpg-button, .ghrpg-world-controls select, .ghrpg-class-caption, .ghrpg-quest-tag, .ghrpg-rail-link, .ghrpg-hall-link) {
+  border-radius: 0 !important;
+  font-family: var(--rpg-menu);
+}
+:root[data-ghrpg-theme][data-ghrpg-pixel="full"] :is(.ghrpg-button, .ghrpg-world-controls select, .ghrpg-hall-link) {
+  border: 2px solid var(--pixel-edge);
+  box-shadow: var(--pixel-control);
+}
+:root[data-ghrpg-theme][data-ghrpg-pixel="full"] .ghrpg-button { font-size: 14px; }
+:root[data-ghrpg-theme][data-ghrpg-pixel="full"] .ghrpg-world-controls select { font-size: 14px; }
+:root[data-ghrpg-theme][data-ghrpg-pixel="full"] :is(.ghrpg-hall-link, .ghrpg-rail-link):is(:hover, [aria-current="page"]) {
+  border-color: var(--rpg-gold);
+  box-shadow: inset 3px 0 0 var(--rpg-gold);
+}
+:root[data-ghrpg-theme][data-ghrpg-pixel="full"] :is(.ghrpg-button, .ghrpg-hall-link):active {
+  box-shadow: inset 0 2px 0 var(--pixel-depth);
+}
+:root[data-ghrpg-theme][data-ghrpg-pixel="full"] :is(.ghrpg-card-art, .ghrpg-portrait canvas, .ghrpg-zone-scene) {
+  border-radius: 0 !important;
+  outline: 2px solid var(--pixel-edge);
+  box-shadow: 3px 3px 0 var(--pixel-inner);
+}
+:root[data-ghrpg-theme][data-ghrpg-pixel="full"] [data-ghrpg-owned] canvas,
+:root[data-ghrpg-theme][data-ghrpg-pixel="full"] canvas[data-ghrpg-owned] { image-rendering: pixelated; }
+:root[data-ghrpg-theme][data-ghrpg-pixel="full"] :is(.Box, .blankslate, .feed-card, .discussion-sidebar-item):not(.markdown-body, .markdown-body *, article *, .monaco-editor *, .CodeMirror *, .cm-editor *) {
+  border-radius: 0 !important;
+  border-color: var(--pixel-edge);
+  box-shadow: inset 0 0 0 1px var(--pixel-inner);
+}
+:root[data-ghrpg-theme][data-ghrpg-pixel="full"] :is(.Box-header, .file-header):not(.markdown-body *, article *, .monaco-editor *) {
+  border-radius: 0 !important;
+  border-bottom: 3px double var(--pixel-inner);
+}
+:root[data-ghrpg-theme][data-ghrpg-pixel="full"] :is(.btn, .Button--secondary, .form-control, .form-select, .Label, .State, .Counter):not(.markdown-body *, article *, .monaco-editor *, .CodeMirror *, .cm-editor *) {
+  border-radius: 0 !important;
+}
+:root[data-ghrpg-theme][data-ghrpg-pixel="full"] :is(.btn:not(.btn-danger,.btn-primary,.btn-link), .Button--secondary):not(.markdown-body *, article *, .monaco-editor *) {
+  box-shadow: var(--pixel-control);
+  font-family: var(--rpg-menu);
+  font-size: 14px;
+}
+:root[data-ghrpg-theme][data-ghrpg-pixel="full"] :is(a[data-tab-item], .UnderlineNav-item):not(.markdown-body *, article *) {
+  font-family: var(--rpg-menu);
+  font-size: 15px;
+  border-radius: 0 !important;
+}
+:root[data-ghrpg-theme][data-ghrpg-pixel="full"] :is(.Box-title, .Subhead-heading, .discussion-sidebar-heading, .blankslate-heading):not(.markdown-body *, article *) {
+  font-family: var(--rpg-heading);
+}
+:root[data-ghrpg-theme][data-ghrpg-pixel="full"] :is(img.avatar, img.avatar-user, img[data-testid="avatar"]):not(.markdown-body *, article *) {
+  image-rendering: pixelated;
+  border-radius: 0 !important;
+  outline: 1px solid var(--pixel-edge);
+}
+:root[data-ghrpg-theme][data-ghrpg-pixel="full"] [data-ghrpg-portrait-host="relative"] { position: relative !important; }
+:root[data-ghrpg-theme][data-ghrpg-pixel="full"] img[data-ghrpg-portrait-source] { opacity: 0 !important; }
+:root[data-ghrpg-theme][data-ghrpg-pixel="full"] .ghrpg-native-portrait {
+  position: absolute;
+  pointer-events: none;
+  image-rendering: pixelated;
+  border: 1px solid var(--pixel-inner);
+  box-sizing: border-box;
+}
+:root[data-ghrpg-theme][data-ghrpg-pixel="full"] :is(.ghrpg-button, .ghrpg-hall-link, .ghrpg-rail-link):focus-visible {
+  outline: 2px solid var(--rpg-focus);
+  outline-offset: 3px;
+}
+@media (forced-colors: active) {
+  :root[data-ghrpg-theme] img[data-ghrpg-portrait-source] { opacity: 1 !important; }
+  :root[data-ghrpg-theme] .ghrpg-native-portrait { display: none !important; }
+}

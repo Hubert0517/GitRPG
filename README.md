@@ -82,3 +82,7 @@ Authentication pages stay native. The extension checks map source identity durin
 ### v1.6.1 hotfix
 
 Theme changes on loaded pages now synchronize the palette and scene artwork in one rendering frame while retaining early startup styling. Use the latest successful CI package.
+
+### Full pixel UI (v1.7)
+
+Choose **Pixel art → Full detail** for the bundled Pixelify Sans titles, square double frames, bevelled buttons, pixel navigation and original artwork. The **Pixel avatars** option locally downsamples compatible native avatars without changing their source or accessible names. Unsupported layouts retain framed original images. Subtle and Off avoid the new full-detail treatment. README images and code stay readable. Font attribution and the SIL OFL license are included under `src/assets/fonts/` and in the build.

@@ -3,6 +3,7 @@ import { AdventureMap } from "./map.js";
 import { ProfileView } from "./profile.js";
 import { SiteView } from "./site.js";
 import { ImmersiveView } from "./immersive.js";
+import { PixelPortraits } from "./portraits.js";
 
 const owned = "data-ghrpg-owned";
 const rename = {
@@ -102,6 +103,7 @@ export class Renderer {
   #profile = new ProfileView();
   #site = new SiteView();
   #immersive = new ImmersiveView();
+  #portraits = new PixelPortraits();
   #rows = new Map();
 
   #mount(key, anchor, signature, create) {
@@ -156,6 +158,7 @@ export class Renderer {
     this.#mount("board", board?.anchor, String(settings.terminology), () => panel(label(settings, "Issue Board", "Quest Board"), "ghrpg-board"));
     this.#updateRows(board?.rows ?? [], settings);
     this.#map.update(page.type === "profile" ? calendar : null, settings, toggleMap, pinAnchor);
+    this.#portraits.update(settings);
   }
 
   #updateRows(rows, settings) {
@@ -195,6 +198,7 @@ export class Renderer {
     this.#profile.clear();
     this.#site.clear();
     this.#immersive.clear();
+    this.#portraits.clear();
     for (const badge of this.#rows.values()) badge.remove();
     this.#rows.clear();
   }

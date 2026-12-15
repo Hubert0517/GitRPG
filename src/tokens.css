@@ -1,3 +1,10 @@
+@font-face {
+  font-family: "GitRPG Pixel";
+  src: url("assets/fonts/PixelifySans.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+}
 :root[data-ghrpg-theme], .guild-popup {
   --rpg-paper: #f7efdf;
   --rpg-surface: #fff9ed;
@@ -46,5 +53,30 @@
     --rpg-frame-shadow: #080d1855;
     --rpg-focus: #e9ca86;
     --rpg-link: #b0d8c3;
+  }
+}
+
+:root[data-ghrpg-theme][data-ghrpg-pixel="full"], .guild-popup[data-pixel="full"] {
+  --rpg-heading: "GitRPG Pixel", ui-monospace, monospace;
+  --rpg-menu: "GitRPG Pixel", ui-monospace, monospace;
+  --pixel-edge: #54432c;
+  --pixel-inner: #dcc78d;
+  --pixel-light: #fff5d5;
+  --pixel-depth: #846a43;
+  --pixel-frame: inset 0 0 0 2px var(--pixel-inner), inset 0 0 0 4px var(--pixel-edge), 2px 3px 0 var(--rpg-frame-shadow);
+  --pixel-control: inset 0 2px 0 var(--pixel-light), inset 0 -2px 0 var(--pixel-depth);
+}
+:root[data-ghrpg-theme="dark"][data-ghrpg-pixel="full"], .guild-popup[data-theme="dark"][data-pixel="full"] {
+  --pixel-edge: #0d1526;
+  --pixel-inner: #b99b62;
+  --pixel-light: #53637b;
+  --pixel-depth: #101827;
+}
+@media (prefers-color-scheme: dark) {
+  .guild-popup[data-theme="auto"][data-pixel="full"] {
+    --pixel-edge: #0d1526;
+    --pixel-inner: #b99b62;
+    --pixel-light: #53637b;
+    --pixel-depth: #101827;
   }
 }
