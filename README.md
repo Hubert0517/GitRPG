@@ -4,9 +4,11 @@ GitHub RPG Mode adds a fantasy guild theme to GitHub in Chrome and Edge. It keep
 
 ![Adventurer profile and deterministic terrain map in the Chromium test fixture](docs/screenshots/profile.png)
 
+[Adventure Map detail with a selected date](docs/screenshots/adventure-map.png)
+
 ## Install
 
-1. Download the [packaged ZIP](artifacts/github-rpg-mode-1.0.0.zip) from the delivery or a GitHub Actions artifact and extract it.
+1. Download the [packaged ZIP](artifacts/github-rpg-mode-1.1.0.zip) from the delivery or a GitHub Actions artifact and extract it.
 2. Open `chrome://extensions` or `edge://extensions` and enable **Developer mode**.
 3. Choose **Load unpacked**, then select the extracted folder containing `manifest.json`.
 4. Open or reload a GitHub page. Pin **GitHub RPG Mode** from the extensions menu to reach settings.
@@ -15,10 +17,10 @@ From source, run `npm run build` with Node 22 or newer and select the generated 
 
 ## Use
 
-- Your profile retains your GitHub avatar and adds a class, local progression, and an overview of visible pinned-repository languages and stars.
-- The Adventure Map styles GitHub's original calendar in place. Point to or focus a tile to use GitHub's contribution detail. **Show original graph** restores the original cells while keeping the rest of the theme.
+- The character sheet combines the native avatar, username, bio and follower links with an original pixel-art portrait, local progression and language counts from visible campaign cards.
+- The Adventure Map draws a deterministic Canvas overworld from GitHub's contribution dates and counts. Use the year picker to delegate to GitHub's native navigation. Hover a date or use the arrow keys to explore and Enter to select. **Show original graph** restores GitHub’s calendar. Rivers, trails, bridges and border scenery carry no contribution data.
 - Quest categories use explicit GitHub labels such as `bug`, `enhancement`, and `documentation`. Configure exact difficulty labels in settings. Difficulty stays unspecified when labels are absent or conflict.
-- Repository campaigns link to open quests, party members, chapters, releases, and commit history. Where both milestone counts are visible, progress is the percentage of tracked issues closed.
+- Pinned and popular repositories keep their original links, descriptions, languages, visibility and available counts inside campaign cards. The Adventure Journal adds categories to GitHub’s original activity entries. Repository campaigns link to open quests, party members, chapters, releases, and commit history. Where both milestone counts are visible, progress is the percentage of tracked issues closed.
 - XP estimates and achievements come from qualifying GitHub page evidence. Sign in and visit the relevant public activity pages to record it. Estimated XP is local and separate from GitHub statistics.
 - **RPG Mode** in settings restores the original interface immediately. The suggested shortcut is **Alt+Shift+G**. Configure or remove it in the browser's extension shortcuts page.
 - Use **Export settings** and **Import settings** to move preferences. **Reset progress** clears local XP and achievements.
@@ -53,4 +55,4 @@ Set `CHROMIUM` to use an installed Chromium executable. Set `RPG_SCREENSHOTS=doc
 
 ## License and assets
 
-[MIT](LICENSE). Terrain tiles, crest, and lodge artwork are original to the project and reproducible with `python3 scripts/art.py`. No third-party visual assets or web fonts ship in the package. GitHub pages continue to display their native branding and user content.
+[MIT](LICENSE). The Canvas overworld, sprites, portrait, crest, and lodge are original project artwork. The popup raster assets are reproducible with `python3 scripts/art.py`. No third-party visual assets or web fonts ship in the package. GitHub pages continue to display their native branding and user content.

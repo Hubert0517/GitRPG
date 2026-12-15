@@ -1,0 +1,259 @@
+:root[data-ghrpg-theme] [data-ghrpg-map-source] { display: none !important; }
+:root[data-ghrpg-theme] .ghrpg-overworld,
+:root[data-ghrpg-theme] [data-ghrpg-profile-part="sheet"],
+:root[data-ghrpg-theme] [data-ghrpg-profile-part="journal"],
+:root[data-ghrpg-theme] [data-ghrpg-profile-part="campaign"] {
+  background: var(--rpg-surface);
+  color: var(--rpg-ink);
+  border: 1px solid var(--rpg-gold);
+  box-shadow: 2px 2px 0 #74532925;
+  border-radius: 3px;
+}
+.ghrpg-overworld {
+  margin-block: 14px 18px;
+  min-width: 0;
+  font: 400 13px/1.4 var(--rpg-ui);
+  overflow: hidden;
+}
+.ghrpg-world-header,
+.ghrpg-sheet-head .ghrpg-sheet-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 2px solid var(--rpg-gold);
+  background: var(--rpg-banner);
+  color: var(--rpg-banner-ink);
+}
+.ghrpg-world-header {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  padding: 7px 13px;
+}
+.ghrpg-world-header h2,
+.ghrpg-sheet-head .ghrpg-sheet-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font: 700 23px/1.2 var(--rpg-heading);
+}
+.ghrpg-world-header h2, .ghrpg-sheet-head .ghrpg-sheet-title { color: #ffe3a4; }
+.ghrpg-world-header canvas, .ghrpg-overworld canvas, .ghrpg-sheet-head canvas,
+.ghrpg-sheet-extras canvas, .ghrpg-card-art canvas, .ghrpg-journal-marker canvas { image-rendering: pixelated; }
+.ghrpg-world-controls { display: flex; gap: 8px; align-items: center; }
+.ghrpg-world-controls select {
+  max-width: 100%;
+  padding: 4px 5px;
+  background: var(--rpg-banner);
+  color: var(--rpg-banner-ink);
+  border: 1px solid var(--rpg-gold);
+  border-radius: 2px;
+  font: inherit;
+}
+.ghrpg-world-controls .ghrpg-button { margin: 0; }
+.ghrpg-world-controls :focus-visible { outline: 2px solid #ffe6a7; outline-offset: 2px; }
+.ghrpg-world-total {
+  margin: 0;
+  padding: 5px 13px;
+  color: var(--rpg-muted);
+  font-size: 12px;
+}
+.ghrpg-world-scroll {
+  max-width: 100%;
+  overflow: auto;
+  background: #233f58;
+}
+.ghrpg-world-scene {
+  position: relative;
+  isolation: isolate;
+  min-width: 680px;
+  aspect-ratio: var(--world-width) / var(--world-height);
+}
+.ghrpg-world-canvas { display: block; width: 100%; height: 100%; }
+.ghrpg-month, .ghrpg-weekday {
+  position: absolute;
+  pointer-events: none;
+  color: #fff6d7;
+  text-shadow: 1px 1px #203344, -1px 0 #203344, 0 -1px #203344;
+  font: 700 11px var(--rpg-ui);
+}
+.ghrpg-month { top: 2%; }
+.ghrpg-weekday { left: 2px; transform: translateY(-50%); font-size: 9px; }
+.ghrpg-world-days { position: absolute; inset: 0; }
+.ghrpg-world-day {
+  position: absolute;
+  border: 1px solid transparent;
+  background: transparent;
+  padding: 0;
+  border-radius: 0;
+  cursor: crosshair;
+}
+.ghrpg-world-day[aria-pressed="true"], .ghrpg-world-day:hover, .ghrpg-world-day:focus-visible {
+  z-index: 1;
+  background: #ffffff1c;
+  outline: 2px solid #fff3b0;
+  outline-offset: -1px;
+  box-shadow: 0 0 0 1px #1d3028;
+}
+.ghrpg-world-tooltip {
+  pointer-events: none;
+  position: absolute;
+  z-index: 2;
+  transform: translate(-50%, calc(-100% - 3px));
+  background: #1b2c30;
+  color: #fff3d3;
+  border: 1px solid #dcbc74;
+  padding: 4px 7px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.ghrpg-world-tooltip[data-edge="start"] { transform: translate(0, calc(-100% - 3px)); }
+.ghrpg-world-tooltip[data-edge="end"] { transform: translate(-100%, calc(-100% - 3px)); }
+.ghrpg-world-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 15px;
+  align-items: center;
+  list-style: none;
+  margin: 0;
+  padding: 7px 12px 3px;
+  color: var(--rpg-ink);
+  font-size: 11px;
+}
+.ghrpg-world-legend li { display: flex; gap: 4px; align-items: center; }
+.ghrpg-grass-key { background: #85a850; width: 11px; height: 11px; border: 1px solid #506642; }
+.ghrpg-world-note, .ghrpg-world-selected {
+  display: block;
+  margin: 0;
+  padding: 2px 13px 5px;
+  font-size: 11px;
+  color: var(--rpg-muted);
+}
+.ghrpg-world-selected { border-top: 1px solid var(--rpg-line); padding-block: 5px; font-weight: 600; }
+:root[data-ghrpg-theme] [data-ghrpg-profile-part="sheet"] {
+  position: relative;
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 0 12px 12px;
+  margin-top: 14px !important;
+  overflow-wrap: anywhere;
+}
+.ghrpg-sheet-head { margin: 0 -12px 8px; }
+.ghrpg-sheet-head .ghrpg-sheet-title { padding: 6px 10px; font-size: 17px; }
+.ghrpg-portrait {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  min-height: 110px;
+  gap: 10px;
+  padding: 5px 8px;
+  border-bottom: 1px solid var(--rpg-gold);
+  background: #91b8af;
+}
+.ghrpg-portrait canvas { display: block; width: 96px; height: 96px; border: 1px solid #765b3b; }
+.ghrpg-class-caption {
+  margin-block-end: 6px;
+  padding: 3px 6px;
+  color: #fff3d3;
+  background: #253e37;
+  font: 650 11px/1.25 var(--rpg-ui);
+}
+[data-ghrpg-profile-part="sheet"] img.avatar-user,
+[data-ghrpg-profile-part="sheet"] aside > img,
+[data-ghrpg-profile-part="sheet"] > img {
+  width: 40px !important;
+  height: 40px !important;
+  max-width: 40px;
+  object-fit: cover;
+  border: 1px solid var(--rpg-gold);
+}
+[data-ghrpg-profile-part="sheet"] .js-profile-editable-replace > .clearfix {
+  display: flex !important;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 7px !important;
+}
+[data-ghrpg-profile-part="sheet"] .js-profile-editable-replace > .clearfix > div:has(img.avatar-user) {
+  width: 44px !important;
+  flex: 0 0 44px;
+}
+[data-ghrpg-profile-part="sheet"] .vcard-names-container { padding-block: 0 !important; min-width: 0; }
+[data-ghrpg-profile-part="sheet"] .vcard-fullname { display: block; font: 700 20px/1.2 var(--rpg-heading); }
+[data-ghrpg-profile-part="sheet"] :is(.vcard-username, .p-nickname) { display: block; font: 500 13px/1.3 var(--rpg-ui); }
+[data-ghrpg-profile-part="sheet"] .user-profile-bio {
+  font: 400 13px/1.5 var(--rpg-ui);
+  color: var(--rpg-ink);
+}
+[data-ghrpg-profile-part="sheet"] a[href$="?tab=followers"],
+[data-ghrpg-profile-part="sheet"] a[href$="?tab=following"] {
+  font: 600 12px/1.4 var(--rpg-ui);
+}
+.ghrpg-sheet-section { border-top: 1px solid var(--rpg-line); padding: 8px 0 1px; margin-top: 8px; }
+.ghrpg-sheet-section h3, .ghrpg-sheet-section h4 { font: 700 15px/1.15 var(--rpg-heading); margin: 0 0 4px; color: var(--rpg-pine); }
+.ghrpg-sheet-section h4 { font-size: 13px; margin-top: 6px; }
+.ghrpg-sheet-section p { margin: 0; }
+.ghrpg-level-text { font-weight: 750; }
+.ghrpg-xp-text { color: var(--rpg-muted); font-size: 11px; }
+.ghrpg-sheet-section progress { accent-color: var(--rpg-pine); width: 100%; height: 9px; }
+.ghrpg-awards { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 3px 8px; font-size: 11px; }
+.ghrpg-awards li { display: flex; align-items: center; gap: 3px; }
+.ghrpg-languages { margin: 0; font-size: 12px; }
+.ghrpg-languages div { display: flex; justify-content: space-between; gap: 5px; }
+.ghrpg-languages dt { font-weight: 650; }
+.ghrpg-languages dd { margin: 0; color: var(--rpg-muted); }
+[data-ghrpg-profile-part="campaign-heading"], [data-ghrpg-profile-part="journal-heading"], .ghrpg-journal-title {
+  margin-block: 10px 8px;
+  color: var(--rpg-pine);
+  font: 700 22px/1.2 var(--rpg-heading) !important;
+}
+:root[data-ghrpg-theme] [data-ghrpg-profile-part="campaign"] {
+  display: flex;
+  gap: 10px;
+  padding: 8px 10px !important;
+}
+[data-ghrpg-profile-part="campaign"] .pinned-item-list-item-content { min-width: 0; }
+[data-ghrpg-profile-part="campaign"] a:has(.repo), [data-ghrpg-profile-part="campaign"] > div + a {
+  color: var(--rpg-link);
+  font-weight: 750;
+}
+.ghrpg-card-art {
+  display: flex;
+  flex: 0 0 57px;
+  flex-direction: column;
+  align-items: center;
+  align-self: flex-start;
+  outline: 1px solid #947a55;
+  background: linear-gradient(#a9c8c8 65%, #829951 65%);
+}
+.ghrpg-card-art canvas { width: 55px; height: 52px; }
+.ghrpg-card-visibility {
+  width: 100%;
+  text-align: center;
+  text-transform: capitalize;
+  font: 600 9px/1.35 var(--rpg-ui);
+  color: #fff3d3;
+  background: #315848;
+}
+:root[data-ghrpg-theme] [data-ghrpg-profile-part="journal"] { padding: 8px 12px; margin-block: 12px; }
+[data-ghrpg-profile-part="journal-event"] {
+  border-inline-start: 2px solid var(--rpg-gold);
+  padding-inline-start: 9px;
+}
+.ghrpg-journal-marker {
+  display: inline-flex;
+  vertical-align: middle;
+  align-items: center;
+  gap: 4px;
+  margin-inline-end: 7px;
+  color: var(--rpg-pine);
+  font: 700 11px/1.2 var(--rpg-ui);
+}
+@media (max-width: 650px) {
+  .ghrpg-world-header h2 { font-size: 19px; }
+  .ghrpg-portrait { justify-content: flex-start; padding-inline: 12px; }
+}
+@media (forced-colors: active) {
+  .ghrpg-world-day:focus-visible, .ghrpg-world-day[aria-pressed="true"] { outline-color: Highlight; }
+}
+
+:root[data-ghrpg-theme] .d-flex:has(> #year-list-container[data-ghrpg-map-source]) > :first-child { width: 100%; }

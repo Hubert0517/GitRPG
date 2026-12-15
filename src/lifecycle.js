@@ -1,5 +1,6 @@
 import { normalize } from "./settings.js";
-import { route, calendarData, evidence } from "./github.js";
+import { route, evidence } from "./github.js";
+import { calendarData } from "./calendar.js";
 import { ThemeEngine } from "./theme.js";
 import { Renderer } from "./renderer.js";
 
@@ -35,7 +36,9 @@ function refresh() {
     calendarDirty = false;
   }
   renderer.update(page, settings, ledger, calendar, () => {
-    chrome.runtime.sendMessage({ type: "map" }).catch(console.error);
+    settings = { ...settings, map: !settings.map };
+    schedule();
+    chrome.runtime.sendMessage({ type: "map", value: settings.map }).catch(console.error);
   });
   if (!settings.xp) return;
   const events = evidence(page, calendar).filter(event => !seenEvidence.has(JSON.stringify(event)));
@@ -60,13 +63,14 @@ function externalMutation(record) {
   if (record.type !== "childList") return true;
   return [...record.addedNodes, ...record.removedNodes].some(node => (
     node.nodeType !== Node.ELEMENT_NODE || !node.hasAttribute("data-ghrpg-owned")
-  ));
+  )) || [...record.removedNodes].some(node => node.nodeType === Node.ELEMENT_NODE && node.hasAttribute("data-ghrpg-owned"));
 }
 
 const observer = new MutationObserver(records => {
   const changes = records.filter(externalMutation);
   if (!changes.length) return;
-  if (!calendar?.table.isConnected || changes.some(change => calendar.anchor.contains(change.target))) calendarDirty = true;
+  if (!calendar?.table.isConnected || changes.some(change => calendar.anchor.contains(change.target)
+      || calendar.years.some(link => link === change.target || !link.isConnected))) calendarDirty = true;
   schedule();
 });
 
@@ -75,7 +79,7 @@ function activate() {
   active = true;
   calendarDirty = true;
   observer.observe(root, { subtree: true, childList: true, characterData: true, attributes: true,
-    attributeFilter: ["data-level", "data-date", "data-status", "data-tab-item", "content", "datetime", "data-color-mode"] });
+    attributeFilter: ["data-level", "data-date", "data-count", "aria-label", "aria-current", "title", "data-status", "data-tab-item", "content", "datetime", "data-color-mode"] });
   for (const name of navigationEvents) window.addEventListener(name, onNavigation, true);
   window.navigation?.addEventListener("currententrychange", onNavigation);
   media.addEventListener("change", schedule);

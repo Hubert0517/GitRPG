@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { campaignProgress, classify, progression, record, variation } from "../src/model.js";
+import { campaignProgress, classify, progression, record } from "../src/model.js";
+import { hashSeed } from "../src/world.js";
 import { defaults, normalize } from "../src/settings.js";
 
 const event = {
@@ -29,8 +30,8 @@ test("classifies explicit labels and leaves difficulty unknown for no match or c
 });
 
 test("terrain variation is deterministic and campaign progress requires both issue counts", () => {
-  assert.equal(variation("2025-02-09"), variation("2025-02-09"));
-  assert.ok([0, 1, 2].includes(variation("2025-02-09")));
+  assert.equal(hashSeed("2025-02-09"), hashSeed("2025-02-09"));
+  assert.notEqual(hashSeed("2025-02-09"), hashSeed("2024-02-09"));
   assert.equal(campaignProgress(3, 7), 70);
   assert.equal(campaignProgress(null, 8), null);
   assert.equal(campaignProgress(0, 0), null);

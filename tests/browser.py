@@ -20,17 +20,30 @@ PROFILE = PROFILE.replace("<!-- months -->", "".join(
     f'<th colspan="{5 if index < 5 else 4}">{month}</th>'
     for index, month in enumerate("Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split())
 ))
-cells = []
-for weekday in range(7):
-    row = [f"<tr><th>{['Mon', '', 'Wed', '', 'Fri', '', 'Sun'][weekday]}</th>"]
-    for week in range(53):
-        day = date(2025, 1, 6) + timedelta(days=week * 7 + weekday)
-        level = 0 if week < 4 else (week * weekday + weekday * 7 + week // 7) % 9
-        level = level - 4 if level > 4 else 0
-        row.append(f'<td class="ContributionCalendar-day" data-date="{day}" data-level="{level}" '
-                   f'title="{level} contributions on {day}" tabindex="0"></td>')
-    cells.append("".join(row) + "</tr>")
-PROFILE = PROFILE.replace("<!-- cells -->", "".join(cells))
+def profile_calendar(year):
+    cells = []
+    tips = []
+    for weekday in range(7):
+        row = [f"<tr><th>{['Mon', '', 'Wed', '', 'Fri', '', 'Sun'][weekday]}</th>"]
+        for week in range(53):
+            position = week * 7 + weekday
+            if position < 2 or position > 368:
+                row.append("<td></td>")
+                continue
+            start = date(year, 1, 6 if year == 2025 else 8)
+            day = start + timedelta(days=position)
+            level = (week * weekday + weekday * 7 + week // 7) % 13
+            level = level - 8 if level > 8 else 0
+            count = level * (3 if year == 2025 else 5)
+            id = f"contribution-day-component-{weekday}-{week}"
+            row.append(f'<td class="ContributionCalendar-day" role="gridcell" id="{id}" data-ix="{week}" '
+                       f'data-date="{day}" data-level="{level}" tabindex="0"></td>')
+            tips.append(f'<tool-tip for="{id}">{count if count else "No"} contributions on {day}.</tool-tip>')
+        cells.append("".join(row) + "</tr>")
+    return PROFILE.replace("<!-- cells -->", "".join(cells)).replace("<!-- tips -->", "".join(tips))
+
+LATE_PROFILE = PROFILE.replace('class="js-yearly-contributions"', 'id="pending-calendar" class="js-yearly-contributions"')
+CALENDARS = {str(year): profile_calendar(year) for year in [2024, 2025]}
 
 def fixture(body):
     return f'<!doctype html><html lang="en"><head><meta charset="utf-8">{REPO}</head><body>{NAV}<main>{body}</main></body></html>'
@@ -65,7 +78,7 @@ RELEASE = fixture("""
 <div><a class="text-bold" href="/fernsmith">Fern</a> released this
 <relative-time datetime="2025-10-14T12:30:00Z"></relative-time></div></section>""")
 PAGES = {
-    "/fernsmith": PROFILE,
+    "/fernsmith": CALENDARS["2025"],
     "/fernsmith/toolkit": fixture('<div id="repo-content-pjax-container"><h1>toolkit</h1><a href="/fernsmith/toolkit/commits/main">67 commits</a></div>'),
     "/fernsmith/toolkit/issues": BOARD,
     "/fernsmith/toolkit/issues/12": ISSUE,
@@ -74,11 +87,11 @@ PAGES = {
     "/fernsmith/toolkit/releases": RELEASE,
 }
 
-def capture(page, filename):
+def capture(surface, filename):
     if SCREENSHOTS:
         path = Path(SCREENSHOTS)
         path.mkdir(exist_ok=True, parents=True)
-        page.screenshot(path=path / filename, animations="disabled")
+        surface.screenshot(path=path / filename, animations="disabled")
 
 with sync_playwright() as playwright, tempfile.TemporaryDirectory() as directory:
     executable = os.environ.get("CHROMIUM")
@@ -94,7 +107,8 @@ with sync_playwright() as playwright, tempfile.TemporaryDirectory() as directory
     context.set_default_timeout(7500)
     errors = []
     def serve(request_route):
-        path = urlsplit(request_route.request.url).path
+        url = urlsplit(request_route.request.url)
+        path = url.path
         if path == "/fixture-avatar.png":
             request_route.fulfill(path=DIST / "assets/crest.png", content_type="image/png")
         elif DOM_ONLY and path == "/__rpg/shim.js":
@@ -109,7 +123,7 @@ with sync_playwright() as playwright, tempfile.TemporaryDirectory() as directory
             else:
                 request_route.fulfill(path=file)
         else:
-            markup = PAGES.get(path, "Fixture unavailable")
+            markup = LATE_PROFILE if path == "/fernsmith" and url.query == "late" else PAGES.get(path, "Fixture unavailable")
             if DOM_ONLY:
                 inject = ('<link rel="stylesheet" href="/__rpg/tokens.css"><link rel="stylesheet" href="/__rpg/theme.css">'
                           '<script src="/__rpg/shim.js" defer></script><script src="/__rpg/content.js" defer></script>')
@@ -127,20 +141,79 @@ with sync_playwright() as playwright, tempfile.TemporaryDirectory() as directory
         popup_url = f"chrome-extension://{extension}/popup.html"
     page = context.new_page()
     page.on("pageerror", lambda error: errors.append(str(error)))
-    page.goto("https://github.com/fernsmith")
-    expect(page.get_by_role("region", name="Adventurer Profile")).to_be_visible()
-    expect(page.locator("td[data-ghrpg-tile]")).to_have_count(371)
-    expect(page.locator("td[data-ghrpg-tile]").first).to_have_css("background-image", re.compile("data:image/png"))
+    page.goto("https://github.com/fernsmith?late")
+    expect(page.get_by_role("heading", name="Adventurer Profile")).to_be_visible()
+    expect(page.locator(".ghrpg-world-canvas")).to_have_count(0)
+    expect(page.locator(".ContributionCalendar-grid")).to_be_visible()
+    page.evaluate("""calendars => {
+        const replace = year => {
+            const fixture = new DOMParser().parseFromString(calendars[year], 'text/html');
+            document.querySelector('.js-yearly-contributions').replaceWith(fixture.querySelector('.js-yearly-contributions'));
+        };
+        replace('2025');
+        document.querySelectorAll('[id^="year-link-"]').forEach(link => link.addEventListener('click', event => {
+            event.preventDefault();
+            setTimeout(() => {
+                document.querySelector('.fixture-years .selected').classList.remove('selected');
+                link.classList.add('selected');
+                replace(link.textContent);
+            }, 120);
+        }));
+    }""", CALENDARS)
+    world = page.locator(".ghrpg-world-canvas")
+    days = page.locator(".ghrpg-world-day")
+    expect(world).to_be_visible()
+    expect(days).to_have_count(367)
+    expect(page.locator(".ContributionCalendar-grid")).to_be_hidden()
+    expect(page.get_by_role("heading", name="Adventure Campaigns")).to_be_visible()
+    expect(page.get_by_role("heading", name="Adventure Journal")).to_be_visible()
+    expect(page.get_by_role("link", name="4 commits in fern-toolkit")).to_be_visible()
+    expect(page.get_by_role("link", name="27 followers")).to_be_visible()
     expect(page.get_by_role("link", name="Campaigns")).to_be_visible()
+    assert page.evaluate("""() => [...document.querySelectorAll('.ghrpg-world-day')].every(button => {
+        const source = document.querySelector(`td[data-date="${button.dataset.date}"]`);
+        const tip = document.querySelector(`tool-tip[for="${source.id}"]`);
+        return Number(button.dataset.count) === Number(tip.textContent.split(' ')[0].replace('No', '0'));
+    })""")
     page.get_by_role("button", name="Edit profile").click()
     expect(page.locator("#edit")).to_have_attribute("data-clicked", "true")
+    fingerprint = world.evaluate("(canvas) => canvas.toDataURL()")
+    days.first.focus()
+    days.first.press("ArrowDown")
+    expect(days.nth(1)).to_be_focused()
+    page.evaluate("""() => document.addEventListener('click', event => {
+        const source = event.target.closest('td[data-date]');
+        if (source) document.documentElement.dataset.nativeSelectedDate = source.dataset.date;
+    })""")
+    days.nth(1).press("Enter")
+    expect(page.locator("html")).to_have_attribute("data-native-selected-date", "2025-01-09")
+    expect(page.locator(".ghrpg-world-selected")).to_contain_text("January 9, 2025")
+    expect(page.locator(".ghrpg-world-tooltip")).to_be_visible()
+    days.nth(1).press("Escape")
+    expect(page.locator(".ghrpg-world-tooltip")).to_be_hidden()
     map_switch = page.get_by_role("button", name="Show original graph")
     map_switch.focus()
     map_switch.press("Enter")
     expect(page.get_by_role("button", name="Show terrain map")).to_be_focused()
-    expect(page.locator("td[data-ghrpg-tile]")).to_have_count(0)
+    expect(world).to_have_count(0)
+    expect(page.locator(".ContributionCalendar-grid")).to_be_visible()
     page.get_by_role("button", name="Show terrain map").click()
-    expect(page.locator("td[data-ghrpg-tile]")).to_have_count(371)
+    expect(days).to_have_count(367)
+    assert world.evaluate("(canvas) => canvas.toDataURL()") == fingerprint
+    page.get_by_role("combobox", name="Contribution year").select_option("2024")
+    expect(page.locator('.ghrpg-world-day[data-date="2024-01-10"]')).to_have_count(1)
+    expect(page.locator('.ghrpg-world-day[data-date="2025-06-01"]')).to_have_count(0)
+    assert world.evaluate("(canvas) => canvas.toDataURL()") != fingerprint
+    page.get_by_role("combobox", name="Contribution year").select_option("2025")
+    expect(page.locator('.ghrpg-world-day[data-date="2025-01-08"]')).to_have_count(1)
+    # An incomplete or invalid calendar must keep GitHub’s original interactive graph.
+    page.locator("td[data-date]").first.evaluate("(node) => node.setAttribute('data-level','9')")
+    expect(world).to_have_count(0)
+    expect(page.locator(".ContributionCalendar-grid")).to_be_visible()
+    page.locator("td[data-date]").first.evaluate("(node) => node.setAttribute('data-level','0')")
+    expect(days).to_have_count(367)
+    page.locator(".ghrpg-overworld").evaluate("(node) => node.remove()")
+    expect(world).to_be_visible()
 
     popup = context.new_page()
     popup.on("pageerror", lambda error: errors.append(str(error)))
@@ -149,7 +222,7 @@ with sync_playwright() as playwright, tempfile.TemporaryDirectory() as directory
     popup.get_by_label("Character class").select_option("Interface Artisan")
     expect(page.get_by_text("Interface Artisan")).to_be_visible()
     popup.get_by_label("RPG terminology").uncheck()
-    expect(page.get_by_role("region", name="Profile overview")).to_be_visible()
+    expect(page.get_by_role("heading", name="Profile overview")).to_be_visible()
     expect(page.get_by_role("link", name="Repositories")).to_be_visible()
     popup.get_by_label("RPG terminology").check()
     popup.get_by_label("Theme", exact=True).select_option("dark")
@@ -162,6 +235,10 @@ with sync_playwright() as playwright, tempfile.TemporaryDirectory() as directory
     page.set_viewport_size({"width": 1536, "height": 1024})
     page.locator("h1").click()
     capture(page, "profile.png")
+    featured_date = page.locator('.ghrpg-world-day[data-count="12"]').nth(8)
+    featured_date.click()
+    expect(page.locator(".ghrpg-world-tooltip")).to_be_visible()
+    capture(page.locator(".ghrpg-overworld"), "adventure-map.png")
 
     page.set_viewport_size({"width": 390, "height": 844})
     assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
@@ -173,11 +250,14 @@ with sync_playwright() as playwright, tempfile.TemporaryDirectory() as directory
     expect(page.locator("[data-ghrpg-owned]")).to_have_count(0)
     expect(page.locator("[data-ghrpg-theme]")).to_have_count(0)
     expect(page.locator("html")).to_have_attribute("data-color-mode", "light")
-    expect(page.locator("[data-ghrpg-tile]")).to_have_count(0)
+    expect(page.locator("[data-ghrpg-map-source]")).to_have_count(0)
+    expect(page.locator("[data-ghrpg-profile-part]")).to_have_count(0)
+    expect(page.locator(".ContributionCalendar-grid")).to_be_visible()
+    expect(page.get_by_role("heading", name="Pinned")).to_be_visible()
     expect(page.locator(".ContributionCalendar-day")).to_have_count(original_tiles)
     expect(page.get_by_role("link", name="Repositories")).to_be_visible()
     popup.get_by_label("RPG Mode", exact=True).check()
-    expect(page.get_by_role("region", name="Adventurer Profile")).to_be_visible()
+    expect(page.get_by_role("heading", name="Adventurer Profile")).to_be_visible()
 
     page.goto("https://github.com/fernsmith/toolkit")
     expect(page.get_by_role("region", name="Adventure Campaign")).to_be_visible()
@@ -197,7 +277,8 @@ with sync_playwright() as playwright, tempfile.TemporaryDirectory() as directory
         page.wait_for_function("document.documentElement.hasAttribute('data-ghrpg-theme')")
     page.goto("https://github.com/fernsmith")
     expect(page.get_by_text("105 XP · local estimate")).to_be_visible()
-    expect(page.get_by_text("First Adventure · Quest Complete · Party Player · Bug Slayer · Loremaster · Master Artificer")).to_be_visible()
+    for achievement in ["First Adventure", "Quest Complete", "Party Player", "Bug Slayer", "Loremaster", "Master Artificer"]:
+        expect(page.get_by_text(achievement, exact=True)).to_be_visible()
 
     with popup.expect_download() as download:
         popup.get_by_role("button", name="Export settings").click()

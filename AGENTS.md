@@ -6,3 +6,5 @@
 - Keep permissions limited to local storage and the GitHub desktop origin. Do not introduce network requests, telemetry, credential access, or automatic GitHub writes.
 - Award progress only from explicit GitHub evidence. Test unknown markup, unconfigured difficulty labels, stable event identifiers, and repeated visits.
 - Update `docs/architecture.md` for design changes. Original raster assets can be regenerated with `python3 scripts/art.py`.
+
+- After verifying a completed change, commit it and push it to the corresponding GitHub branch before handoff. For this checkout, push `work` to `origin/main`.

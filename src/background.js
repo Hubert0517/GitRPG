@@ -33,7 +33,7 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
       return updated;
     }
     if (message.type === "map") {
-      await chrome.storage.local.set({ settings: { ...settings, map: !settings.map } });
+      await chrome.storage.local.set({ settings: { ...settings, map: typeof message.value === "boolean" ? message.value : !settings.map } });
       return true;
     }
     if (message.type === "reset") {

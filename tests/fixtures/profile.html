@@ -2,30 +2,46 @@
 <html lang="en" data-color-mode="light">
 <head><meta charset="utf-8"><title>fernsmith · GitHub fixture</title>
 <meta name="user-login" content="fernsmith">
+<meta property="profile:username" content="fernsmith">
 <style>
 *{box-sizing:border-box}body{margin:0;font:14px/1.5 system-ui;color:#24292f;background:#fff}
-header{background:#1e2630;color:#fff;padding:15px 24px;display:flex;gap:20px;align-items:center}
-header input{margin-left:auto;background:#273441;color:white;border:1px solid #76808c;border-radius:5px;padding:6px 10px}
-.layout{width:min(1160px,100%);margin:auto;padding:18px;display:grid;grid-template-columns:215px minmax(0,1fr);gap:25px}
-nav{display:flex;gap:14px;padding:12px 0;border-bottom:1px solid #adb5b0;flex-wrap:wrap}a{color:inherit}
+.fixture-header{background:#203442;color:#fff;padding:13px 24px;display:flex;gap:20px;align-items:center;border-bottom:3px solid #b39055}
+.fixture-header input{margin-left:auto;background:#273f4e;color:white;border:1px solid #768c98;border-radius:5px;padding:6px 10px}
+.layout{width:min(1280px,100%);margin:auto;padding:14px 18px;display:grid;grid-template-columns:230px minmax(0,1fr);gap:20px}
+nav{display:flex;gap:14px;padding:9px 0;border-bottom:1px solid #adb5b0;flex-wrap:wrap}a{color:inherit}
 aside img{width:138px;border-radius:100%;image-rendering:pixelated}h1{margin:0;font-size:25px}
-h2,h3{line-height:1.25}.pinned-item-list-item{border:1px solid #a6aba3;padding:8px 12px;border-radius:5px}.pin-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+h2,h3{line-height:1.25}.pinned-item-list-item{border:1px solid #a6aba3;padding:8px 12px;border-radius:5px}.pin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:0;list-style:none}
+.pinned-item-desc,.pinned-meta{margin:5px 0}
 main{min-width:0}.calendar-scroll{overflow:auto}table{border-spacing:3px}th{font-size:11px;line-height:1.2}td{min-width:11px;height:11px}.ContributionCalendar-day{background:#ebedf0;border-radius:2px}
 [data-level="1"]{background:#9be9a8}[data-level="2"]{background:#40c463}[data-level="3"]{background:#30a14e}[data-level="4"]{background:#216e39}
-@media(max-width:650px){.layout{grid-template-columns:minmax(0,1fr)} aside img{width:65px}header{gap:8px;padding:10px}header input{max-width:38%}}
+.journal-row{border-bottom:1px solid #cdbb96;padding:4px 2px;display:grid;grid-template-columns:83px minmax(0,1fr);align-items:baseline}
+.journal-row h4{margin:4px 0}.journal-row time{font-size:12px}
+@media(max-width:650px){.layout{grid-template-columns:minmax(0,1fr)} aside img{width:65px}.fixture-header{gap:8px;padding:10px}.fixture-header input{max-width:38%}.pin-grid{grid-template-columns:1fr}}
 </style></head>
 <body>
-<header><strong>GitHub</strong><a href="/pulls">Pull requests</a><a href="/issues">Issues</a><input aria-label="Search GitHub" placeholder="Search GitHub"></header>
+<header class="fixture-header"><strong>GitHub</strong><a href="/pulls">Pull requests</a><a href="/issues">Issues</a><input aria-label="Search GitHub" placeholder="Search GitHub"></header>
 <div class="layout">
-<aside><img src="/fixture-avatar.png" alt="Fern Smith"><h1 class="vcard-names"><span class="vcard-fullname">Fern Smith</span><br><small class="p-nickname">fernsmith</small></h1><p>Open-source tools for thoughtful interfaces.</p><button type="button" id="edit">Edit profile</button></aside>
+<aside class="Layout-sidebar"><div class="h-card"><div class="js-profile-editable-replace">
+<div class="clearfix"><a href="/fernsmith"><img class="avatar-user" src="/fixture-avatar.png" alt="Fern Smith"></a><h1 class="vcard-names"><span class="vcard-fullname">Fern Smith</span><small class="p-nickname">fernsmith</small></h1></div>
+<p class="user-profile-bio">Open-source tools for thoughtful interfaces.</p>
+<p><a href="/fernsmith?tab=followers">27 followers</a> · <a href="/fernsmith?tab=following">13 following</a></p>
+<button type="button" id="edit">Edit profile</button></div></div></aside>
 <main>
 <nav><a href="/fernsmith">Overview</a><a data-tab-item="repositories" href="/fernsmith?tab=repositories">Repositories</a><a data-tab-item="stars" href="/fernsmith?tab=stars">Stars</a></nav>
-<div><h2>Pinned</h2><div class="js-pinned-item-list pin-grid">
-<div class="pinned-item-list-item public"><a href="/fernsmith/toolkit"><strong>fern-toolkit</strong></a><p>Utilities for building accessible interfaces.</p><span itemprop="programmingLanguage">TypeScript</span> · <a href="/fernsmith/toolkit/stargazers">128</a></div>
-<div class="pinned-item-list-item public"><strong>waypoint</strong><p>A small open-source scene editor.</p><span itemprop="programmingLanguage">Rust</span> · <a href="/fernsmith/waypoint/stargazers">64</a></div>
-</div></div>
-<div class="js-yearly-contributions"><h2>Contributions in the last year</h2><div class="calendar-scroll"><table class="ContributionCalendar-grid" aria-label="Contribution Graph"><thead><tr><th></th><!-- months --></tr></thead><tbody><!-- cells --></tbody></table></div></div>
-<div class="contribution-activity-listing"><h4>Opened an issue in fern-toolkit</h4><h4>Reviewed a pull request in waypoint</h4></div>
+<div class="js-pinned-items-reorder-container"><h2>Pinned</h2><ol class="js-pinned-items-reorder-list pin-grid">
+<li class="pinned-item-list-item public"><div class="pinned-item-list-item-content"><a href="/fernsmith/toolkit"><span class="repo">fern-toolkit</span></a><p class="pinned-item-desc">Utilities for building accessible interfaces.</p><p class="pinned-meta"><span itemprop="programmingLanguage">TypeScript</span> · <a href="/fernsmith/toolkit/stargazers">128 stars</a> · <a href="/fernsmith/toolkit/forks">12 forks</a></p></div></li>
+<li class="pinned-item-list-item public"><div class="pinned-item-list-item-content"><a href="/fernsmith/waypoint"><span class="repo">waypoint</span></a><p class="pinned-item-desc">A small open-source scene editor.</p><p class="pinned-meta"><span itemprop="programmingLanguage">Rust</span> · <a href="/fernsmith/waypoint/stargazers">64 stars</a> · <a href="/fernsmith/waypoint/forks">8 forks</a></p></div></li>
+</ol></div>
+<div class="js-yearly-contributions"><h2 id="js-contribution-activity-description">Contributions in the last year</h2><div class="calendar-scroll js-calendar-graph"><table class="ContributionCalendar-grid" aria-label="Contribution Graph"><thead><tr><th></th><!-- months --></tr></thead><tbody><!-- cells --></tbody></table><!-- tips --></div></div>
+<ul class="fixture-years"><li><a id="year-link-2025" class="selected" href="?year=2025">2025</a></li><li><a id="year-link-2024" href="?year=2024">2024</a></li></ul>
+<h2>Contribution activity</h2>
+<div class="contribution-activity-listing">
+<div class="journal-row"><time datetime="2025-11-16">Nov 16</time><h4>Created <a href="/fernsmith/toolkit/commits/main">4 commits in fern-toolkit</a></h4></div>
+<div class="journal-row"><time datetime="2025-11-12">Nov 12</time><h4>Opened <a href="/fernsmith/toolkit/issues/12">an issue in fern-toolkit</a></h4></div>
+<div class="journal-row"><time datetime="2025-11-08">Nov 8</time><h4>Reviewed a <a href="/fernsmith/waypoint/pull/13">pull request in waypoint</a></h4></div>
+<div class="journal-row"><time datetime="2025-11-04">Nov 4</time><h4>Published a <a href="/fernsmith/waypoint/releases/tag/v1">release for waypoint</a></h4></div>
+<div class="journal-row"><time datetime="2025-10-28">Oct 28</time><h4>Created a <a href="/fernsmith/waypoint">repository named waypoint</a></h4></div>
+</div>
 </main></div>
 <script>document.querySelector("#edit").addEventListener("click", event => event.target.dataset.clicked = "true");</script>
 </body>

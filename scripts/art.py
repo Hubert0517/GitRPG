@@ -20,17 +20,6 @@ palette = dict(zip(".gsdtalbwrpcn", [
     "a7b878", "809455", "c5ca89", "486444", "31543f", "f5d491", "c89854",
     "914d37", "f1e3b8", "615664", "9860a6", "cda5e2", "263349"
 ]))
-sprites = [
-    ["..........", ".s......g.", "....g...s.", "...gg.....", "....s.....", ".......g..", ".gg...gs..", "..s.......", ".....s....", ".........."],
-    ["..........", "....d.....", "...dtd....", "...tdd.d..", "..dtgdtdd.", "..tttdttd.", ".gdtddtd..", "..ddtdal..", "....l..g..", ".........."],
-    ["..........", ".....b....", "....brb...", "...brrrb..", "..brrrrrb.", ".brrrrrrrb", "...awawa..", "...wwnwa..", "...llnlg..", ".........."],
-    ["..........", ".w.w..w.w.", ".www..www.", ".wnwwwwnw.", ".wwwwwwww.", ".wwwnnwww.", ".wpwnnwpw.", ".wpwnnwpw.", ".pppppppp.", ".........."],
-    ["..........", ".....c....", "....cwc...", "...cpwpc..", "...cpwpc..", "..cpccpcc.", "..cpccppc.", "...pcccp..", "....npc...", ".........."]
-]
-for i, sprite in enumerate(sprites):
-    png(f"terrain-{i}", sprite, palette)
-    png(f"terrain-{i}-alt", [line[::-1] for line in sprite], palette)
-
 crest = [
     "nnnnnnnnnnnn", "naaaaaaaaaan", "nattttttttan", "nattawttttan",
     "nattawttttan", "nattaaaaaaan", "nattawttttan", "nattawttttan",

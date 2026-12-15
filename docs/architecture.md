@@ -1,30 +1,32 @@
 # Architecture
 
-## Implementation order
+## Calendar redesign
 
-1. Build the Manifest V3 shell, scoped palette, profile panel, calendar overlays, popup, and teardown. Verify the original interface can be restored in place.
-2. Add issue and campaign adapters, class selection, and an evidence-backed local ledger.
-3. Generate the original terrain tiles and settings artwork. Check typography, focus, reduced motion, narrow viewports, and public GitHub markup. Package and document the result.
+The previous build was reproduced against a captured GitHub profile with a contribution fragment inserted after first render. It detected the profile and attached styles to 367 valid cells. GitHub’s table stayed visible and the build created no independent renderer. The replacement uses GitHub’s DOM as its data source and draws the map on its own Canvas.
 
 ## Runtime
 
 | Module | Responsibility |
 | --- | --- |
 | `src/lifecycle.js` | Settings subscription, navigation and mutation observation, frame-coalesced updates, theme attributes, and teardown |
-| `src/github.js` | Route detection, guarded DOM selectors, profile and repository summaries, issue metadata, and evidence collection |
-| `src/renderer.js` | Idempotent panels, original graph overlays, reversible navigation terminology, and issue annotations |
-| `src/theme.js` / `src/tokens.css` / `src/theme.css` | Shared palette, GitHub surface overrides, and deterministic terrain sprites |
+| `src/github.js` | Route detection, guarded DOM selectors, repository summaries, issue metadata, and evidence collection |
+| `src/renderer.js` | Idempotent panels, reversible navigation terminology, and issue annotations |
+| `src/calendar.js` | DOM calendar parsing, count and date validation, and native year controls |
+| `src/world.js` / `src/pixel.js` | Seeded Canvas geography and indexed pixel sprites |
+| `src/map.js` | Canvas replacement, keyboard navigation, date selection, tooltips, and original calendar restoration |
+| `src/profile.js` / `src/profile.css` | Character sheet, campaign card art, journal categories, and shared profile presentation |
+| `src/theme.js` / `src/tokens.css` / `src/theme.css` | Shared palette and reversible GitHub surface overrides |
 | `src/model.js` | Event validation, deduplication, XP, achievement rules, label mapping, and milestone calculations |
 | `src/settings.js` / `src/popup.js` | Settings schema and validation, popup controls, import and export |
 | `src/background.js` | Serialized local writes, evidence ingestion, settings updates, resets, and the browser command |
 
-The build uses Node's standard library to close each content module over its imports in one isolated classic script. The worker and popup use native ESM. All terrain URLs are embedded in the extension stylesheet, so the page needs no web-accessible resources. Python's standard library generates the original PNGs and ZIP. Playwright is a development-only dependency for testing extension behavior in Chromium.
+The build uses Node's standard library to close each content module over its imports in one isolated classic script. The worker and popup use native ESM. Map and profile sprites are drawn from indexed pixel art in the bundle. Python's standard library generates the popup PNGs and ZIP. Playwright is a development-only dependency for testing extension behavior in Chromium.
 
 ## Data and restoration
 
 The extension reads rendered DOM. It never requests GitHub data itself. Metadata comes from the active DOM and can change as GitHub re-renders. Missing selectors leave the corresponding native surface usable. New UI is built with platform DOM methods and text nodes. Theme attributes scope the stylesheet and preserve GitHub's native controls, routes, contribution dates and table semantics. An observer coalesces changes into animation frames. The lifecycle listens for Turbo, browser navigation, and history events while enabled.
 
-Disable removes panels, issue annotations, tile attributes, extension-provided titles, and theme attributes. It restores GitHub’s native color mode and text nodes still holding the applied replacements. It disconnects observers and navigation and appearance listeners. The storage listener stays registered to reactivate the mode from the popup or keyboard command. GitHub's own navigation and events run normally.
+Disable removes extension panels, annotations and attributes, then restores the native calendar and year list. It restores GitHub’s native color mode and text nodes still holding the applied replacements. It disconnects observers and navigation and appearance listeners. The storage listener stays registered to reactivate the mode from the popup or keyboard command. GitHub's own navigation and events run normally.
 
 Settings and progression use `chrome.storage.local`. The background worker serializes read-modify-write operations between tabs. The settings export is versioned and contains settings only. Progress entries contain the account, a stable evidence key, date, awarded XP, and boolean achievement evidence. The ledger accepts up to 5,000 events per account. XP rate edits apply to future events and preserve awarded amounts. Reset clears all accounts and rejects pending evidence from previously loaded views. Revisiting a qualifying page can record that activity again.
 
@@ -41,10 +43,16 @@ Settings and progression use `chrome.storage.local`. The background worker seria
 
 Commit rules exclude observed multi-parent merges and cap positive commit rewards at five qualifying commits per day. These are heuristics. A graph cell grants First Adventure evidence without awarding XP. Bug Slayer needs a bug-labelled closure. Party Player needs a different identified merger. Loremaster needs a qualifying commit with an observed documentation path. Unknown evidence leaves an achievement locked. Character class is cosmetic and contributes no score.
 
-The campaign panel displays issue and repository figures when GitHub exposes them, along with native links to full commit, contributor, milestone, and release lists. For a milestone that exposes both counts, the progress metric is closed divided by open plus closed. It says how many tracked issues are closed. It cannot measure completion of the codebase. Profile language and reputation correspond to visible public pinned repositories. Language presence is a proxy for experience and carries no proficiency rating. Quest difficulty requires an exact configured label. Unknown and conflicting labels display as unspecified.
+The campaign panel displays issue and repository figures when GitHub exposes them, along with native links to full commit, contributor, milestone, and release lists. For a milestone that exposes both counts, the progress metric is closed divided by open plus closed. It says how many tracked issues are closed. It cannot measure completion of the codebase. Profile language counts describe the repositories visible in the pinned or popular section. They carry no proficiency rating. Quest difficulty requires an exact configured label. Unknown and conflicting labels display as unspecified.
+
+## Calendar validation and interaction
+
+The parser requires seven weekday rows with consecutive dated cells, consistent week positions and a known count for each date. Counts come from explicit native count fields or tooltip text. The renderer awaits the calendar through normal DOM observation, paints the scene, creates one date button per parsed cell, and then hides the original calendar and controls. An incomplete calendar or failed Canvas render leaves the native graph visible. The year picker invokes GitHub’s links, and the observer validates the replacement year as new markup arrives.
+
+The native table remains in the DOM. Selecting a date also invokes its native cell interaction. Focus and arrow keys navigate the map without requiring pointer input. Only date buttons contribute to the count, while the river, coastline, paths and other geography are purely decorative.
 
 ## Visual verification
 
-The design reference informed the parchment and pine surfaces, serif panel titles, gold corner details, compact popup rows, and terrain art. The 1536 × 1024 profile capture retains GitHub's avatar and pinned section. It uses a small sprite per native calendar cell so every date remains selectable. The popup uses the original lodge artwork and immediate setting updates. Above-the-fold text consists of native content and requested profile, map, and settings labels. Campaign and quest panels appear on their own GitHub routes.
+The supplied reference informed the left-hand portrait and character sheet, dominant coastal map, gold-framed cards and compact journal. The 1536 × 1024 fixture screenshot preserves GitHub’s placement of its controls, avatar, pin content and activity links. Forest green, ivory, terracotta sprites and navy water distinguish the major surfaces. The native calendar’s dates determine the placement of map terrain. The original view stays available through the map toolbar and extension settings.
 
-Chromium rendered the UI at the reference's desktop dimensions and verified that the calendar scrolls within its fixture at 390 pixels. Screenshots in the README come from rendered fixture pages. The browser harness also checked captured public markup from the Torvalds profile and GitHub CLI repository, issues list, and issue detail. The managed browser disallowed unpacked extensions, so local browser checks ran with a test-only API shim. The CI browser job is configured to exercise the unpacked package.
+Chromium verified the fixture at desktop width and at 390 pixels, where the map scrolls independently. The redesigned renderer also handled captured public Torvalds profile and activity markup, matching 367 dates in the rolling calendar and 366 dates in the 2024 calendar. The managed browser disallowed unpacked extensions, so local browser checks used the test-only API shim. CI is configured to exercise the unpacked package.

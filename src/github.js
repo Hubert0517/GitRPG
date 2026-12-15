@@ -1,6 +1,5 @@
 import { classify, campaignProgress } from "./model.js";
 
-export const contributionCells = ".ContributionCalendar-day[data-date][data-level]";
 const select = (root, selector) => root.querySelector(selector);
 const all = (root, selector) => [...root.querySelectorAll(selector)];
 const text = node => node?.textContent.trim() ?? "";
@@ -15,8 +14,9 @@ function pathOf(link) {
 
 export function route() {
   const [owner, repository, view, id] = location.pathname.split("/").filter(Boolean);
-  const profile = select(document, ".vcard-names .p-nickname");
-  if (!repository && owner && accountName.test(owner) && text(profile).toLowerCase() === owner.toLowerCase()) {
+  const profile = select(document, ".vcard-names .p-nickname, .h-card [itemprop=additionalName]");
+  const username = text(profile) || select(document, 'meta[property="profile:username"]')?.content || "";
+  if (!repository && owner && accountName.test(owner) && username.toLowerCase() === owner.toLowerCase()) {
     return { type: "profile", owner, self: meta("user-login").toLowerCase() === owner.toLowerCase() };
   }
   const repoMarker = meta("octolytics-dimension-repository_nwo");
@@ -28,43 +28,6 @@ export function route() {
     return { type, owner, repository, slug, view, id, account: meta("user-login") };
   }
   return { type: "other" };
-}
-
-export function profileData(page) {
-  const pins = select(document, ".js-pinned-item-list");
-  const graph = select(document, ".js-yearly-contributions");
-  const publicPins = all(document, ".pinned-item-list-item.public");
-  const languages = publicPins.flatMap(pin => all(pin, '[itemprop="programmingLanguage"]').map(text));
-  const stars = publicPins.flatMap(pin => all(pin, 'a[href$="/stargazers"]').map(link => ({
-    label: text(link), path: pathOf(link)
-  })));
-  const activities = all(document, ".js-profile-timeline-activity h4, .contribution-activity-listing h4")
-    .map(text).filter(Boolean).slice(0, 3);
-  const party = links(document, '.contribution-activity-listing a[data-hovercard-type="user"], .js-profile-timeline-activity a[data-hovercard-type="user"]')
-    .filter(item => item.path.split("/").length === 2 && item.path.toLowerCase() !== `/${page.owner.toLowerCase()}`);
-  const organizations = links(document, '.contribution-activity-listing a[data-hovercard-type="organization"]');
-  return {
-    anchor: pins?.parentElement ?? graph,
-    name: text(select(document, ".vcard-fullname")) || page.owner,
-    languages: [...new Set(languages)].filter(Boolean),
-    stars,
-    activities,
-    party: [...new Map(party.map(item => [item.path, item])).values()].slice(0, 4),
-    organizations: organizations.slice(0, 4)
-  };
-}
-
-export function calendarData() {
-  const table = select(document, ".ContributionCalendar-grid, table.js-calendar-graph-table");
-  if (!table) return null;
-  const tooltips = new Map(all(table.parentElement, "tool-tip[for]").map(tip => [tip.htmlFor ?? tip.getAttribute("for"), text(tip)]));
-  const cells = all(table, contributionCells).flatMap(cell => {
-    const { date, level } = cell.dataset;
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^[0-4]$/.test(level)) return [];
-    const label = tooltips.get(cell.id) || cell.getAttribute("aria-label") || cell.title;
-    return [{ cell, date, level: Number(level), label }];
-  });
-  return cells.length ? { table, anchor: table.closest(".js-yearly-contributions") ?? table, cells } : null;
 }
 
 function links(root, selector) {
@@ -151,7 +114,7 @@ function login(link) {
 export function evidence(page, calendar) {
   const account = page.account?.toLowerCase();
   if (page.type === "profile" && page.self) {
-    const day = calendar?.cells.find(item => item.level > 0 && /\b[1-9][\d,]* contributions?\b/i.test(item.label ?? ""));
+    const day = calendar?.cells.find(item => item.count > 0);
     const events = day ? [{ kind: "contribution", account: page.owner, source: day.date, date: day.date }] : [];
     // GitHub's profile timeline explicitly identifies repository creation.
     for (const heading of all(document, ".contribution-activity-listing h4, .js-profile-timeline-activity h4")) {

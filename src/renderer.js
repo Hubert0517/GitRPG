@@ -1,9 +1,8 @@
-import { classes } from "./settings.js";
-import { progression, terrain, variation } from "./model.js";
-import { profileData, campaignData, boardData, issueData } from "./github.js";
+import { campaignData, boardData, issueData } from "./github.js";
+import { AdventureMap } from "./map.js";
+import { ProfileView } from "./profile.js";
 
 const owned = "data-ghrpg-owned";
-const tileAttribute = "data-ghrpg-tile";
 const rename = {
   Repositories: "Campaigns",
   Issues: "Quests",
@@ -55,50 +54,6 @@ function field(parent, key, value) {
   parent.append(group);
 }
 
-function profile(data, page, settings, ledger) {
-  const root = panel(label(settings, "Profile overview", "Adventurer Profile"), "ghrpg-profile");
-  const sheet = element("div", "ghrpg-sheet");
-  const identity = element("div", "ghrpg-identity");
-  identity.append(element("h3", "", data.name), element("p", "ghrpg-handle", `@${page.owner}`));
-  if (page.self) {
-    const character = label(settings, classes[settings.character], settings.character);
-    identity.append(element("p", "ghrpg-class", character));
-  }
-  sheet.append(identity);
-  const stats = element("dl", "ghrpg-fields");
-  field(stats, "Languages on public pins", data.languages.join(" · ") || "Unavailable");
-  field(stats, label(settings, "Stars on public pins", "Reputation · stars on public pins"),
-    data.stars.length ? data.stars.map(star => ({ ...star, label: `${star.path.split("/").at(-2)} ${star.label}` })) : "Unavailable");
-  if (page.self) {
-    field(stats, label(settings, "Assigned issues", "Current quests"), [{ label: "Open assignments", path: "/issues/assigned" }]);
-  }
-  if (data.party.length) field(stats, label(settings, "People in visible activity", "Party members in visible activity"), data.party);
-  if (data.organizations.length) field(stats, "Organizations in visible activity", data.organizations);
-  sheet.append(stats);
-  if (settings.xp && page.self) {
-    const progress = progression(ledger, page.owner);
-    const progressSection = element("div", "ghrpg-progress");
-    progressSection.append(element("strong", "", `Level ${progress.level}`), element("p", "", `${progress.xp} XP · local estimate`));
-    const meter = element("progress");
-    meter.max = 100;
-    meter.value = progress.xp % 100;
-    meter.setAttribute("aria-label", "XP toward next level");
-    progressSection.append(meter, element("p", "ghrpg-muted", `${100 - meter.value} XP to next level`));
-    sheet.append(progressSection);
-    field(stats, "Local achievements", progress.earned.join(" · ") || "None recorded yet");
-  }
-  root.append(sheet);
-  if (data.activities.length) {
-    const details = element("details", "ghrpg-details");
-    details.append(element("summary", "", label(settings, "Recent activity", "Recent adventures")));
-    const items = element("ul");
-    for (const activity of data.activities) items.append(element("li", "", activity));
-    details.append(items);
-    root.append(details);
-  }
-  return root;
-}
-
 function campaign(data, page, settings) {
   const root = panel(label(settings, "Repository overview", "Adventure Campaign"));
   const content = element("div", "ghrpg-body");
@@ -141,7 +96,8 @@ function questMetadata(data, settings) {
 export class Renderer {
   #views = new Map();
   #renamed = new Map();
-  #tiles = new Map();
+  #map = new AdventureMap();
+  #profile = new ProfileView();
   #rows = new Map();
 
   #mount(key, anchor, signature, create) {
@@ -182,9 +138,7 @@ export class Renderer {
     }
 
     const signature = data => JSON.stringify(data, (key, value) => key === "anchor" ? undefined : value);
-    const profileInfo = page.type === "profile" ? profileData(page) : null;
-    this.#mount("profile", profileInfo?.anchor, profileInfo && signature([profileInfo, page, settings, progression(ledger, page.owner)]),
-      () => profile(profileInfo, page, settings, ledger));
+    const pinAnchor = this.#profile.update(page, settings, ledger);
     const campaignInfo = page.type === "campaign" ? campaignData(page) : null;
     this.#mount("campaign", campaignInfo?.anchor, campaignInfo && signature([campaignInfo, settings.terminology]),
       () => campaign(campaignInfo, page, settings));
@@ -194,7 +148,7 @@ export class Renderer {
     const board = page.type === "board" ? boardData(page, settings) : null;
     this.#mount("board", board?.anchor, String(settings.terminology), () => panel(label(settings, "Issue Board", "Quest Board"), "ghrpg-board"));
     this.#updateRows(board?.rows ?? [], settings);
-    this.#updateMap(page.type === "profile" ? calendar : null, settings, toggleMap);
+    this.#map.update(page.type === "profile" ? calendar : null, settings, toggleMap, pinAnchor);
   }
 
   #updateRows(rows, settings) {
@@ -225,57 +179,13 @@ export class Renderer {
     }
   }
 
-  #updateMap(calendar, settings, toggle) {
-    const active = settings.map && !!calendar;
-    const tiles = active ? calendar.cells : [];
-    const current = new Set(tiles.map(tile => tile.cell));
-    for (const [cell, title] of this.#tiles) {
-      if (current.has(cell)) continue;
-      cell.removeAttribute(tileAttribute);
-      if (title && cell.title === title) cell.removeAttribute("title");
-      this.#tiles.delete(cell);
-    }
-    for (const { cell, date, level, label: tip } of tiles) {
-      const value = `${level}-${variation(date)}`;
-      if (cell.getAttribute(tileAttribute) !== value) cell.setAttribute(tileAttribute, value);
-      if (this.#tiles.has(cell)) continue;
-      const title = !cell.hasAttribute("title") && !cell.hasAttribute("aria-describedby") && tip ? `${date} · ${tip}` : "";
-      if (title) cell.title = title;
-      this.#tiles.set(cell, title);
-    }
-    this.#mount("map", calendar?.anchor, `${active}:${settings.terminology}`, () => {
-      const title = active ? label(settings, "Contribution terrain", "Adventure Map") : "Contribution Graph";
-      const root = panel(title, "ghrpg-mapbar");
-      const button = element("button", "ghrpg-button", active ? "Show original graph" : "Show terrain map");
-      button.type = "button";
-      button.addEventListener("click", toggle);
-      root.append(button);
-      if (active) {
-        const legend = element("ul", "ghrpg-legend");
-        for (const [level, name] of terrain.entries()) {
-          const item = element("li");
-          const icon = element("span");
-          icon.setAttribute(tileAttribute, `${level}-0`);
-          icon.setAttribute("aria-hidden", "true");
-          item.append(icon, settings.terminology ? name : ["None", "Low", "Medium", "High", "Very high"][level]);
-          legend.append(item);
-        }
-        root.append(legend);
-      }
-      return root;
-    });
-  }
-
   clear() {
     for (const { node } of this.#views.values()) node.remove();
     this.#views.clear();
     for (const [node, { original, applied }] of this.#renamed) if (node.data === applied) node.data = original;
     this.#renamed.clear();
-    for (const [cell, title] of this.#tiles) {
-      cell.removeAttribute(tileAttribute);
-      if (title && cell.title === title) cell.removeAttribute("title");
-    }
-    this.#tiles.clear();
+    this.#map.clear();
+    this.#profile.clear();
     for (const badge of this.#rows.values()) badge.remove();
     this.#rows.clear();
   }

@@ -1,9 +1,3 @@
-export const terrain = ["Grassland", "Forest", "Village", "Castle", "Crystal tower"];
-
-export function variation(date) {
-  return [...date].reduce((hash, digit) => (hash * 31 + digit.charCodeAt(0)) >>> 0, 0) % 3;
-}
-
 const categories = [
   [/^(bug|bug fix)$/, "Bug Fix", "Monster Hunt"],
   [/^(feature|enhancement)$/, "Feature", "Main Quest"],
