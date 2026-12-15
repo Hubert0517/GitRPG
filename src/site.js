@@ -1,4 +1,5 @@
 import { pixelIcon, areaScene } from "./pixel.js";
+import { brandIcon } from "./brand.js";
 
 const mark = "data-ghrpg-site-part";
 const owned = "data-ghrpg-owned";
@@ -76,10 +77,12 @@ function createBanner(zone, terminology, intensity, mode) {
 export class SiteView {
   #tabs = new Map();
   #banner;
+  #logos = new Map();
 
   update(page, settings) {
     const zone = siteZone(location.pathname, page);
     document.documentElement.dataset.ghrpgSite = zone;
+    this.#updateLogos(zone !== "auth" && settings.intensity === "full");
     const tabs = new Set();
     if (zone !== "auth" && settings.intensity !== "off") {
       for (const link of document.querySelectorAll("a[data-tab-item]")) {
@@ -119,7 +122,36 @@ export class SiteView {
     }
   }
 
+  #updateLogos(enabled) {
+    const candidates = enabled ? [...document.querySelectorAll('a.AppHeader-logo, .AppHeader-logo a, .Header a.Header-link')]
+      .filter(link => {
+        const url = new URL(link.href, location.href);
+        return url.origin === location.origin && ["/", "/dashboard"].includes(url.pathname)
+          && Boolean(link.querySelector(':scope > svg.octicon-mark-github, :scope > svg'));
+      }) : [];
+    for (const [link, item] of this.#logos) {
+      if (candidates.includes(link) && item.canvas.isConnected && item.svg.isConnected && link.contains(item.svg)) continue;
+      item.canvas.remove();
+      item.svg.removeAttribute("data-ghrpg-logo-source");
+      link.removeAttribute("data-ghrpg-logo-host");
+      this.#logos.delete(link);
+    }
+    for (const link of candidates) {
+      if (this.#logos.has(link)) continue;
+      const svg = link.querySelector(":scope > svg");
+      const canvas = brandIcon();
+      if (!svg || !canvas) continue;
+      canvas.className = "ghrpg-brand-icon";
+      canvas.setAttribute(owned, "");
+      link.setAttribute("data-ghrpg-logo-host", getComputedStyle(link).position === "static" ? "relative" : "positioned");
+      svg.setAttribute("data-ghrpg-logo-source", "");
+      link.append(canvas);
+      this.#logos.set(link, { canvas, svg });
+    }
+  }
+
   clear() {
+    this.#updateLogos(false);
     for (const [link, icon] of this.#tabs) {
       icon.remove();
       link.removeAttribute(mark);

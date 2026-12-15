@@ -90,3 +90,7 @@ Choose **Pixel art → Full detail** for the bundled Pixelify Sans titles, squar
 ### v1.7.1 font loading hotfix
 
 The content script registers the bundled font from its bytes, without a web font URL. The popup uses its local asset. Full detail enables the font; Subtle/Off and disabling RPG Mode remove the page font registration. No new permission or remote font request is needed.
+
+### v1.7.2 brand and modern UI polish
+
+Full detail now styles modern React Primer Actions components, including workflow results, filters and sidebar. An original pixel guild crest replaces compatible header logo visuals and is used for the extension icon and popup. The native home link remains functional. The generated PNGs share the same 16x16 source sprite in `src/brand.js`.
