@@ -114,3 +114,7 @@ Full detail now rasterizes the existing header SVG's simple native Octicon mark 
 ## v1.7.4 full-detail typography
 
 Extend the full-detail font to campaign field labels and values, file-list names, commit summaries, timestamps, native workflow rows and selected navigation/profile UI. Route and semantic selectors avoid changing document prose, code, diffs and editable controls. The campaign summary uses slightly larger pixel text and wraps long values. No new script, font or network request is required. Browser fixtures assert computed font families on campaign fields, directory names, commit links and timestamps, and verify Subtle restores the original file-list typography and README/code remain native.
+
+## v1.7.5 global navigation
+
+Identify global navigation by its accessible title or exact global navigation destinations in a dialog or overlay. A tracked marker scopes the pixel frame, background and typography. Reuse native single-path icon rasterization for compatible menu icons and the original GitHub mark. Observe open and visibility attributes for portal updates. Tests verify native modal links, close/reopen, unrelated dialog exclusion and restoration. Authenticated live markup has not been verified.

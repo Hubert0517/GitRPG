@@ -95,7 +95,7 @@
 /* Pixelated native GitHub mark: preserve its home anchor and accessible SVG. */
 :root[data-ghrpg-theme][data-ghrpg-pixel="full"] [data-ghrpg-logo-host="relative"] { position: relative; }
 :root[data-ghrpg-theme][data-ghrpg-pixel="full"] [data-ghrpg-logo-source] { opacity: 0; }
-:root[data-ghrpg-theme][data-ghrpg-pixel="full"] .ghrpg-pixel-logo {
+:root[data-ghrpg-theme][data-ghrpg-pixel="full"] :is(.ghrpg-pixel-logo, .ghrpg-pixel-nav-icon) {
   position: absolute;
   display: block;
   image-rendering: pixelated;
@@ -103,7 +103,7 @@
 }
 @media (forced-colors: active) {
   :root[data-ghrpg-theme] [data-ghrpg-logo-source] { opacity: 1 !important; }
-  :root[data-ghrpg-theme] .ghrpg-pixel-logo { display: none; }
+  :root[data-ghrpg-theme] :is(.ghrpg-pixel-logo, .ghrpg-pixel-nav-icon) { display: none; }
 }
 /* Modern React Primer components; avoid unstable generated class names. */
 :root[data-ghrpg-theme][data-ghrpg-pixel="full"] :is([data-component="PageHeader"] [data-component="PH_Title"], [data-component="Sidebar.SectionGroup"] h2):not(.markdown-body *, article *, [contenteditable=true] *, .monaco-editor *, .CodeMirror *, .cm-editor *) {
@@ -204,4 +204,33 @@
 }
 :root[data-ghrpg-theme][data-ghrpg-pixel="full"] [data-ghrpg-profile-part="campaign"] :is(.pinned-item-desc, .pinned-item-meta, .repo, .pinned-item-list-item-content > p) {
   font-family: var(--rpg-menu);
+}
+
+/* Global navigation portal: only positively identified menus. */
+:root[data-ghrpg-theme][data-ghrpg-pixel="full"] [data-ghrpg-global-drawer] {
+  --overlay-bgColor: var(--rpg-paper);
+  --overlay-borderColor: var(--pixel-edge);
+  --bgColor-default: var(--rpg-paper);
+  --bgColor-muted: var(--rpg-surface);
+  background: var(--rpg-paper) !important;
+  color: var(--rpg-ink);
+  font-family: var(--rpg-menu);
+  border: 3px double var(--pixel-edge);
+  border-radius: 0 !important;
+  box-shadow: inset 0 0 0 2px var(--pixel-inner), 3px 0 0 var(--rpg-frame-shadow);
+}
+:root[data-ghrpg-theme][data-ghrpg-pixel="full"] [data-ghrpg-global-drawer] :is(a, button, span, li, h2, h3, h4, [role="heading"], [data-component="ActionList"], [data-component="ActionList.Item"], [data-component="Text"]):not(svg *, pre *, code *, [contenteditable=true] *) {
+  font-family: var(--rpg-menu) !important;
+  border-radius: 0 !important;
+}
+:root[data-ghrpg-theme][data-ghrpg-pixel="full"] [data-ghrpg-global-drawer] :is(a, button, [role="menuitem"]) { overflow-wrap: anywhere; }
+:root[data-ghrpg-theme][data-ghrpg-pixel="full"] [data-ghrpg-global-drawer] :is(a, [role="menuitem"]):hover {
+  background: var(--guild-hover);
+  box-shadow: inset 3px 0 0 var(--rpg-gold);
+}
+:root[data-ghrpg-theme][data-ghrpg-pixel="full"] [data-ghrpg-global-drawer] :is(a, button, input):focus-visible { outline: 2px solid var(--rpg-focus); outline-offset: 1px; }
+:root[data-ghrpg-theme][data-ghrpg-pixel="full"] [data-ghrpg-global-drawer] :is(hr, [role="separator"]) { border-color: var(--pixel-inner); }
+:root[data-ghrpg-theme][data-ghrpg-pixel="full"] [data-ghrpg-global-drawer] img { border-radius: 0 !important; image-rendering: pixelated; }
+@media (forced-colors: active) {
+  :root[data-ghrpg-theme][data-ghrpg-pixel="full"] [data-ghrpg-global-drawer] { background: Canvas !important; color: CanvasText; border-color: CanvasText; }
 }

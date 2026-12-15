@@ -176,7 +176,7 @@ function boot() {
     active = true;
     calendarDirty = true;
     observer.observe(root, { subtree: true, childList: true, characterData: true, attributes: true,
-      attributeFilter: ["data-level", "data-date", "data-count", "aria-label", "aria-labelledby", "aria-describedby", "aria-current", "title", "data-status", "data-tab-item", "content", "datetime", "data-color-mode", "href", "for"] });
+      attributeFilter: ["data-level", "data-date", "data-count", "aria-label", "aria-labelledby", "aria-describedby", "aria-current", "title", "data-status", "data-tab-item", "content", "datetime", "data-color-mode", "href", "for", "open", "hidden", "aria-hidden", "aria-expanded"] });
     for (const name of navigationEvents) window.addEventListener(name, onNavigation, true);
     window.navigation?.addEventListener("currententrychange", onNavigation);
     media.addEventListener("change", onThemeChange);

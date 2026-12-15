@@ -102,3 +102,7 @@ Full detail pixelates the original GitHub header mark into a 16x16 canvas, retai
 ### v1.7.4 expanded pixel typography
 
 Full detail now extends the pixel font to campaign statistics and links, repository file names, commit summaries, timestamps and additional navigation and workflow text. Code, diffs, Markdown prose and editable content remain readable in their native fonts. Switch to Subtle to restore standard interface typography.
+
+### v1.7.5 global navigation
+
+Full detail includes pixel typography and framing for the global navigation drawer. Compatible native single-path Octicons are pixelated locally, with original controls and links preserved. Unrecognized dialogs and icons remain native.

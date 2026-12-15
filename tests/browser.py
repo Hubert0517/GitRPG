@@ -609,6 +609,50 @@ with sync_playwright() as playwright, tempfile.TemporaryDirectory() as directory
     expect(page.get_by_role("link", name="Homepage")).to_be_visible()
     popup.get_by_label("RPG Mode", exact=True).check()
     expect(page.locator(".ghrpg-pixel-logo")).to_have_count(1)
+    # Global navigation portal keeps native controls and restores on disable.
+    page.evaluate("""() => {
+        const drawer = document.createElement('dialog');
+        drawer.id = 'fixture-global-nav';
+        drawer.setAttribute('aria-label', 'Global navigation menu');
+        drawer.innerHTML = '<button aria-label="Close navigation">Close</button><a href="/issues"><span><svg class="octicon octicon-issue-opened" viewBox="0 0 16 16" width="16" height="16"><path d="M1 1H15V15H1Z M4 4V12H12V4Z" fill-rule="evenodd"></path></svg></span><span>All issues</span></a><a href="/pulls">All pull requests</a><h2>Top repositories</h2><a href="/fernsmith/toolkit">fernsmith/toolkit</a>';
+        const home = document.createElement('a');
+        home.href = '/';
+        home.setAttribute('aria-label', 'Drawer homepage');
+        home.style.display = 'inline-flex';
+        const svg = document.querySelector('svg.octicon-mark-github').cloneNode(true);
+        svg.removeAttribute('data-ghrpg-logo-source');
+        home.append(svg);
+        drawer.prepend(home);
+        drawer.querySelector('button').addEventListener('click', () => drawer.close());
+        document.body.append(drawer);
+        drawer.showModal();
+        const other = document.createElement('dialog');
+        other.id = 'fixture-unrelated-dialog';
+        document.body.append(other);
+    }""")
+    drawer = page.locator("#fixture-global-nav")
+    expect(drawer).to_have_attribute("data-ghrpg-global-drawer", "")
+    expect(drawer.locator(".ghrpg-pixel-logo")).to_have_count(1)
+    expect(drawer.locator(".ghrpg-pixel-nav-icon")).to_have_count(1)
+    assert drawer.get_by_text("All issues", exact=True).evaluate("(n) => getComputedStyle(n).fontFamily.includes('GitRPG Pixel')")
+    assert drawer.evaluate("(n) => getComputedStyle(n).borderRadius") == "0px"
+    expect(page.locator("#fixture-unrelated-dialog")).not_to_have_attribute("data-ghrpg-global-drawer", "")
+    expect(drawer.get_by_role("link", name="All issues")).to_have_attribute("href", "/issues")
+    capture(page, "pixel-global-navigation.png")
+    popup.get_by_label("Pixel art", exact=True).select_option("subtle")
+    expect(drawer).not_to_have_attribute("data-ghrpg-global-drawer", "")
+    expect(drawer.locator(".ghrpg-pixel-logo, .ghrpg-pixel-nav-icon")).to_have_count(0)
+    popup.get_by_label("Pixel art", exact=True).select_option("full")
+    expect(drawer.locator(".ghrpg-pixel-nav-icon")).to_have_count(1)
+    drawer.get_by_role("button", name="Close navigation").click()
+    expect(drawer).to_be_hidden()
+    page.evaluate("document.querySelector('#fixture-global-nav').showModal()")
+    expect(drawer.locator(".ghrpg-pixel-logo")).to_have_count(1)
+    popup.get_by_label("RPG Mode", exact=True).uncheck()
+    expect(drawer).not_to_have_attribute("data-ghrpg-global-drawer", "")
+    expect(drawer.locator("[data-ghrpg-logo-source], .ghrpg-pixel-logo, .ghrpg-pixel-nav-icon")).to_have_count(0)
+    drawer.get_by_role("button", name="Close navigation").click()
+    popup.get_by_label("RPG Mode", exact=True).check()
     # Full-site smoke checks: existing native controls stay usable in both themes.
     matrix = {
         "/explore": "explore", "/search": "search", "/notifications": "notifications",

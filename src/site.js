@@ -78,11 +78,14 @@ export class SiteView {
   #tabs = new Map();
   #banner;
   #logos = new Map();
+  #drawers = new Set();
 
   update(page, settings) {
     const zone = siteZone(location.pathname, page);
     document.documentElement.dataset.ghrpgSite = zone;
-    this.#updateLogos(zone !== "auth" && settings.intensity === "full");
+    const full = zone !== "auth" && settings.intensity === "full";
+    this.#updateDrawers(full);
+    this.#updateLogos(full);
     const tabs = new Set();
     if (zone !== "auth" && settings.intensity !== "off") {
       for (const link of document.querySelectorAll("a[data-tab-item]")) {
@@ -122,15 +125,40 @@ export class SiteView {
     }
   }
 
+  #updateDrawers(enabled) {
+    const candidates = enabled ? [...document.querySelectorAll('dialog, [role="dialog"], .Overlay, [data-component="Overlay"], [data-testid="global-navigation-menu"]')].filter(node => {
+      if (node.closest(".markdown-body, article, [data-ghrpg-owned]")) return false;
+      const label = node.getAttribute("aria-label") || document.getElementById(node.getAttribute("aria-labelledby") || "")?.textContent || "";
+      if (/^global navigation(?: menu)?$/i.test(label.trim()) || node.matches('[data-testid="global-navigation-menu"]')) return true;
+      const paths = new Set([...node.querySelectorAll("a[href]")].map(link => {
+        const url = new URL(link.href, location.href);
+        return url.origin === location.origin ? url.pathname : "";
+      }));
+      return (paths.has("/") || paths.has("/dashboard") || paths.has("/feed")) && paths.has("/issues") && paths.has("/pulls")
+        && (paths.has("/repositories") || paths.has("/explore") || paths.has("/marketplace") || paths.has("/codespaces"));
+    }) : [];
+    const wanted = new Set(candidates.filter(node => !candidates.some(other => other !== node && node.contains(other))));
+    for (const node of this.#drawers) if (!wanted.has(node)) node.removeAttribute("data-ghrpg-global-drawer");
+    for (const node of wanted) if (!this.#drawers.has(node)) node.setAttribute("data-ghrpg-global-drawer", "");
+    this.#drawers = wanted;
+  }
+
   #updateLogos(enabled) {
     const candidates = new Map();
     if (enabled) {
-      for (const svg of document.querySelectorAll("svg.octicon-mark-github")) {
+      for (const svg of document.querySelectorAll("svg.octicon-mark-github, [data-ghrpg-global-drawer] svg.octicon")) {
         const link = svg.parentElement;
-        if (!link?.matches("a[href]") || !link.closest("header, .AppHeader, .Header, .AppHeader-globalBar, .AppHeader-logo")
-            || link.closest("article, .markdown-body, [data-ghrpg-owned]")) continue;
-        const url = new URL(link.href, location.href);
-        if (url.origin !== location.origin || !["/", "/dashboard"].includes(url.pathname)) continue;
+        const drawer = svg.closest("[data-ghrpg-global-drawer]");
+        const isMark = svg.classList.contains("octicon-mark-github");
+        if (!link || link.closest("article, .markdown-body, [data-ghrpg-owned]")) continue;
+        if (drawer) {
+          if (!link.matches("a, span, div, button") || link.querySelectorAll("svg").length !== 1
+              || (!isMark && !svg.closest("a[href], button, [role=menuitem]"))) continue;
+        } else {
+          if (!link.matches("a[href]") || !link.closest("header, .AppHeader, .Header, .AppHeader-globalBar, .AppHeader-logo, .GlobalNav")) continue;
+          const url = new URL(link.href, location.href);
+          if (url.origin !== location.origin || !["/", "/dashboard"].includes(url.pathname)) continue;
+        }
         const geometry = logoGeometry(svg);
         if (!geometry) continue;
         const rect = svg.getBoundingClientRect();
@@ -139,7 +167,7 @@ export class SiteView {
         const left = rect.left - host.left - link.clientLeft;
         const top = rect.top - host.top - link.clientTop;
         const signature = JSON.stringify([geometry, rect.width, rect.height, left, top]);
-        candidates.set(link, { svg, geometry, rect, left, top, signature });
+        candidates.set(link, { svg, geometry, rect, left, top, signature, isMark });
       }
     }
     for (const [link, item] of this.#logos) {
@@ -154,7 +182,7 @@ export class SiteView {
       if (this.#logos.has(link)) continue;
       const canvas = pixelLogo(item.geometry);
       if (!canvas) continue;
-      canvas.className = "ghrpg-pixel-logo";
+      canvas.className = item.isMark ? "ghrpg-pixel-logo" : "ghrpg-pixel-nav-icon";
       canvas.setAttribute(owned, "");
       canvas.style.left = `${item.left}px`;
       canvas.style.top = `${item.top}px`;
@@ -169,6 +197,7 @@ export class SiteView {
 
   clear() {
     this.#updateLogos(false);
+    this.#updateDrawers(false);
     for (const [link, icon] of this.#tabs) {
       icon.remove();
       link.removeAttribute(mark);
