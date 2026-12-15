@@ -5,7 +5,7 @@ import { brandRows, brandPalette } from "../src/brand.js";
 await rm("dist", { recursive: true, force: true });
 await mkdir("dist");
 const manifest = JSON.parse(await readFile("src/manifest.json", "utf8"));
-const modules = ["settings", "model", "github", "calendar", "pixel", "world", "map", "profile", "brand", "site", "immersive", "portraits", "renderer", "font", "theme", "lifecycle"];
+const modules = ["settings", "model", "github", "calendar", "pixel", "world", "map", "profile", "logo", "site", "immersive", "portraits", "renderer", "font", "theme", "lifecycle"];
 // Static content scripts run in an isolated classic-script world. Each module
 // becomes a closed scope with an explicit export table and local imports.
 const content = await Promise.all(modules.map(async name => {

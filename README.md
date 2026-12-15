@@ -93,4 +93,8 @@ The content script registers the bundled font from its bytes, without a web font
 
 ### v1.7.2 brand and modern UI polish
 
-Full detail now styles modern React Primer Actions components, including workflow results, filters and sidebar. An original pixel guild crest replaces compatible header logo visuals and is used for the extension icon and popup. The native home link remains functional. The generated PNGs share the same 16x16 source sprite in `src/brand.js`.
+Full detail now styles modern React Primer Actions components, including workflow results, filters and sidebar. An original pixel guild crest is used for the extension icon and popup. The header replacement from v1.7.2 is superseded by native mark pixelation in v1.7.3. The native home link remains functional. The generated PNGs share the same 16x16 source sprite in `src/brand.js`.
+
+### v1.7.3 native GitHub logo
+
+Full detail pixelates the original GitHub header mark into a 16x16 canvas, retaining its silhouette and native color. The homepage link and original SVG are preserved; Subtle/Off restores the native visual. GitRPG's own extension icon remains a separate guild crest. No external image requests or new permissions are required.

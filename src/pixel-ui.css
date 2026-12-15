@@ -92,23 +92,18 @@
   :root[data-ghrpg-theme] .ghrpg-native-portrait { display: none !important; }
 }
 
-/* Original guild crest: preserve the native home anchor and accessible SVG. */
+/* Pixelated native GitHub mark: preserve its home anchor and accessible SVG. */
 :root[data-ghrpg-theme][data-ghrpg-pixel="full"] [data-ghrpg-logo-host="relative"] { position: relative; }
 :root[data-ghrpg-theme][data-ghrpg-pixel="full"] [data-ghrpg-logo-source] { opacity: 0; }
-:root[data-ghrpg-theme][data-ghrpg-pixel="full"] .ghrpg-brand-icon {
+:root[data-ghrpg-theme][data-ghrpg-pixel="full"] .ghrpg-pixel-logo {
   position: absolute;
-  inset: 0;
-  margin: auto;
-  width: 32px;
-  height: 32px;
-  max-width: 100%;
-  max-height: 100%;
+  display: block;
   image-rendering: pixelated;
   pointer-events: none;
 }
 @media (forced-colors: active) {
   :root[data-ghrpg-theme] [data-ghrpg-logo-source] { opacity: 1 !important; }
-  :root[data-ghrpg-theme] .ghrpg-brand-icon { display: none; }
+  :root[data-ghrpg-theme] .ghrpg-pixel-logo { display: none; }
 }
 /* Modern React Primer components; avoid unstable generated class names. */
 :root[data-ghrpg-theme][data-ghrpg-pixel="full"] :is([data-component="PageHeader"] [data-component="PH_Title"], [data-component="Sidebar.SectionGroup"] h2):not(.markdown-body *, article *, [contenteditable=true] *, .monaco-editor *, .CodeMirror *, .cm-editor *) {

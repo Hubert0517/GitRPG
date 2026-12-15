@@ -1,5 +1,5 @@
 import { pixelIcon, areaScene } from "./pixel.js";
-import { brandIcon } from "./brand.js";
+import { logoGeometry, pixelLogo } from "./logo.js";
 
 const mark = "data-ghrpg-site-part";
 const owned = "data-ghrpg-owned";
@@ -123,30 +123,47 @@ export class SiteView {
   }
 
   #updateLogos(enabled) {
-    const candidates = enabled ? [...document.querySelectorAll('a.AppHeader-logo, .AppHeader-logo a, .Header a.Header-link')]
-      .filter(link => {
+    const candidates = new Map();
+    if (enabled) {
+      for (const svg of document.querySelectorAll("svg.octicon-mark-github")) {
+        const link = svg.parentElement;
+        if (!link?.matches("a[href]") || !link.closest("header, .AppHeader, .Header, .AppHeader-globalBar, .AppHeader-logo")
+            || link.closest("article, .markdown-body, [data-ghrpg-owned]")) continue;
         const url = new URL(link.href, location.href);
-        return url.origin === location.origin && ["/", "/dashboard"].includes(url.pathname)
-          && Boolean(link.querySelector(':scope > svg.octicon-mark-github, :scope > svg'));
-      }) : [];
+        if (url.origin !== location.origin || !["/", "/dashboard"].includes(url.pathname)) continue;
+        const geometry = logoGeometry(svg);
+        if (!geometry) continue;
+        const rect = svg.getBoundingClientRect();
+        if (rect.width < 16 || rect.height < 16 || Math.abs(rect.width - rect.height) > 1) continue;
+        const host = link.getBoundingClientRect();
+        const left = rect.left - host.left - link.clientLeft;
+        const top = rect.top - host.top - link.clientTop;
+        const signature = JSON.stringify([geometry, rect.width, rect.height, left, top]);
+        candidates.set(link, { svg, geometry, rect, left, top, signature });
+      }
+    }
     for (const [link, item] of this.#logos) {
-      if (candidates.includes(link) && item.canvas.isConnected && item.svg.isConnected && link.contains(item.svg)) continue;
+      const next = candidates.get(link);
+      if (next?.svg === item.svg && next.signature === item.signature && item.canvas.isConnected) continue;
       item.canvas.remove();
       item.svg.removeAttribute("data-ghrpg-logo-source");
       link.removeAttribute("data-ghrpg-logo-host");
       this.#logos.delete(link);
     }
-    for (const link of candidates) {
+    for (const [link, item] of candidates) {
       if (this.#logos.has(link)) continue;
-      const svg = link.querySelector(":scope > svg");
-      const canvas = brandIcon();
-      if (!svg || !canvas) continue;
-      canvas.className = "ghrpg-brand-icon";
+      const canvas = pixelLogo(item.geometry);
+      if (!canvas) continue;
+      canvas.className = "ghrpg-pixel-logo";
       canvas.setAttribute(owned, "");
+      canvas.style.left = `${item.left}px`;
+      canvas.style.top = `${item.top}px`;
+      canvas.style.width = `${item.rect.width}px`;
+      canvas.style.height = `${item.rect.height}px`;
       link.setAttribute("data-ghrpg-logo-host", getComputedStyle(link).position === "static" ? "relative" : "positioned");
-      svg.setAttribute("data-ghrpg-logo-source", "");
       link.append(canvas);
-      this.#logos.set(link, { canvas, svg });
+      item.svg.setAttribute("data-ghrpg-logo-source", "");
+      this.#logos.set(link, { canvas, svg: item.svg, signature: item.signature });
     }
   }
 

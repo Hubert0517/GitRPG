@@ -541,15 +541,39 @@ with sync_playwright() as playwright, tempfile.TemporaryDirectory() as directory
     assert page.evaluate("""() => ![...document.fonts].some(face => face.family.replaceAll('"', '') === 'GitRPG Pixel')""")
     popup.get_by_label("RPG Mode", exact=True).check()
     expect(page.locator(".ghrpg-overworld")).to_be_visible()
-    # Verify current Actions components and reversible homepage crest.
+    # Verify current Actions components and reversible native pixel logo.
     page.goto("https://github.com/fernsmith/toolkit/actions")
     page.evaluate("""() => {
         const box = document.createElement('div');
-        box.innerHTML = '<header class="AppHeader-globalBar"><a class="AppHeader-logo" href="/" aria-label="Homepage" style="display:inline-flex;width:32px;height:32px"><svg class="octicon-mark-github" width="32" height="32" aria-hidden="true"></svg></a></header><aside aria-label="Actions"><div data-component="Sidebar.Item"><a href="/fernsmith/toolkit/actions" aria-current="page">All workflows</a></div></aside><div data-component="PageHeader"><h1 data-component="PH_Title">All workflows</h1></div><search aria-label="Filter workflow runs"><input aria-label="Search runs"></search><section aria-label="Workflow runs"><div role="group" aria-label="Workflow runs results"><div id="fixture-list-view-metadata"><h3>1 workflow run</h3><button data-component="Button" data-variant="default">Status</button></div><ul data-listview-component="items-list"><li><a href="/fernsmith/toolkit/actions/runs/123">Native workflow run</a></li></ul></div></section>';
+        box.innerHTML = '<header class="AppHeader-globalBar"><a class="AppHeader-logo" href="/" aria-label="Homepage" style="display:inline-flex;width:32px;height:32px"><svg class="octicon-mark-github" viewBox="0 0 24 24" width="32" height="32" fill="currentColor" aria-hidden="true"><path d="M10.226 17.284c-2.965-.36-5.054-2.493-5.054-5.256 0-1.123.404-2.336 1.078-3.144-.292-.741-.247-2.314.09-2.965.898-.112 2.111.36 2.83 1.01.853-.269 1.752-.404 2.853-.404 1.1 0 1.999.135 2.807.382.696-.629 1.932-1.1 2.83-.988.315.606.36 2.179.067 2.942.72.854 1.101 2 1.101 3.167 0 2.763-2.089 4.852-5.098 5.234.763.494 1.28 1.572 1.28 2.807v2.336c0 .674.561 1.056 1.235.786 4.066-1.55 7.255-5.615 7.255-10.646C23.5 6.188 18.334 1 11.978 1 5.62 1 .5 6.188.5 12.545c0 4.986 3.167 9.12 7.435 10.669.606.225 1.19-.18 1.19-.786V20.63a2.9 2.9 0 0 1-1.078.224c-1.483 0-2.359-.808-2.987-2.313-.247-.607-.517-.966-1.034-1.033-.27-.023-.359-.135-.359-.27 0-.27.45-.471.898-.471.652 0 1.213.404 1.797 1.235.45.651.921.943 1.483.943.561 0 .92-.202 1.437-.719.382-.381.674-.718.944-.943"></path></svg></a></header><aside aria-label="Actions"><div data-component="Sidebar.Item"><a href="/fernsmith/toolkit/actions" aria-current="page">All workflows</a></div></aside><div data-component="PageHeader"><h1 data-component="PH_Title">All workflows</h1></div><search aria-label="Filter workflow runs"><input aria-label="Search runs"></search><section aria-label="Workflow runs"><div role="group" aria-label="Workflow runs results"><div id="fixture-list-view-metadata"><h3>1 workflow run</h3><button data-component="Button" data-variant="default">Status</button></div><ul data-listview-component="items-list"><li><a href="/fernsmith/toolkit/actions/runs/123">Native workflow run</a></li></ul></div></section>';
         document.querySelector('main').append(box);
     }""")
-    expect(page.locator(".ghrpg-brand-icon")).to_have_count(1)
+    expect(page.locator(".ghrpg-pixel-logo")).to_have_count(1)
     expect(page.get_by_role("link", name="Homepage")).to_have_attribute("href", "/")
+    expect(page.locator(".ghrpg-pixel-logo")).to_have_attribute("width", "16")
+    expect(page.locator(".ghrpg-pixel-logo")).to_have_attribute("height", "16")
+    expect(page.locator("svg.octicon-mark-github path")).to_have_count(1)
+    # Compare the complete alpha mask with the source SVG path rasterized
+    # independently at the same resolution; no replacement sprite can pass.
+    assert page.evaluate("""() => {
+        const svg = document.querySelector('svg.octicon-mark-github');
+        const path = svg.querySelector('path');
+        const canvas = document.querySelector('.ghrpg-pixel-logo');
+        const actual = canvas.getContext('2d').getImageData(0, 0, 16, 16).data;
+        const expected = document.createElement('canvas');
+        expected.width = expected.height = 16;
+        const ctx = expected.getContext('2d');
+        ctx.scale(16 / 24, 16 / 24);
+        ctx.fill(new Path2D(path.getAttribute('d')));
+        const alpha = ctx.getImageData(0, 0, 16, 16).data;
+        let count = 0;
+        for (let i = 3; i < alpha.length; i += 4) {
+            const pixel = alpha[i] >= 128 ? 255 : 0;
+            if (actual[i] !== pixel) return false;
+            if (pixel) count++;
+        }
+        return count > 0 && count < 256;
+    }""")
     assert page.locator('[data-component="PH_Title"]').evaluate("(n) => getComputedStyle(n).fontFamily.includes('GitRPG Pixel')")
     assert page.get_by_role("group", name="Workflow runs results").evaluate("(n) => getComputedStyle(n).borderTopWidth") == "2px"
     page.get_by_role("textbox", name="Search runs").fill("CI")
@@ -557,16 +581,18 @@ with sync_playwright() as playwright, tempfile.TemporaryDirectory() as directory
     expect(page.get_by_role("link", name="Native workflow run")).to_be_visible()
     capture(page, "pixel-workshop.png")
     popup.get_by_label("Pixel art", exact=True).select_option("subtle")
-    expect(page.locator(".ghrpg-brand-icon")).to_have_count(0)
+    expect(page.locator(".ghrpg-pixel-logo")).to_have_count(0)
     expect(page.locator("[data-ghrpg-logo-source]")).to_have_count(0)
+    expect(page.locator("svg.octicon-mark-github")).to_be_visible()
+    assert page.locator("svg.octicon-mark-github").evaluate("(svg) => getComputedStyle(svg).opacity") == "1"
     expect(page.get_by_role("link", name="Homepage")).to_be_visible()
     popup.get_by_label("Pixel art", exact=True).select_option("full")
-    expect(page.locator(".ghrpg-brand-icon")).to_have_count(1)
+    expect(page.locator(".ghrpg-pixel-logo")).to_have_count(1)
     popup.get_by_label("RPG Mode", exact=True).uncheck()
-    expect(page.locator(".ghrpg-brand-icon, [data-ghrpg-logo-host]")).to_have_count(0)
+    expect(page.locator(".ghrpg-pixel-logo, [data-ghrpg-logo-host]")).to_have_count(0)
     expect(page.get_by_role("link", name="Homepage")).to_be_visible()
     popup.get_by_label("RPG Mode", exact=True).check()
-    expect(page.locator(".ghrpg-brand-icon")).to_have_count(1)
+    expect(page.locator(".ghrpg-pixel-logo")).to_have_count(1)
     # Full-site smoke checks: existing native controls stay usable in both themes.
     matrix = {
         "/explore": "explore", "/search": "search", "/notifications": "notifications",

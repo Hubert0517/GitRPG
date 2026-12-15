@@ -23,19 +23,3 @@ export const brandPalette = {
   "d": "38674cff",
   "w": "fff0c5ff"
 };
-
-export function brandIcon() {
-  const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = 16;
-  canvas.setAttribute("aria-hidden", "true");
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return null;
-  for (const [y, row] of brandRows.entries()) {
-    for (const [x, color] of [...row].entries()) {
-      if (color === ".") continue;
-      ctx.fillStyle = "#" + brandPalette[color];
-      ctx.fillRect(x, y, 1, 1);
-    }
-  }
-  return canvas;
-}
