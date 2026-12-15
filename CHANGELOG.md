@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.8.3
+
+- Center the popup lodge and make its roof, walls, windows, doorway and path exactly mirror symmetric.
+- Correct the shield silhouette on the shared 16×16 icon grid and render the popup icon at an integer scale.
+- Add pixel-level symmetry regression tests.
+
 ## 1.8.2
 
 - Compact repository overview: inline linked statistics, a combined heading, and a separate recent activity row that wraps on narrow screens.

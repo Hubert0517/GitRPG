@@ -10,10 +10,10 @@ export const brandRows = [
   "..gydwwwwwwdyg..",
   "..gydwwddwwdyg..",
   "...gydwwwwdyg...",
-  "...gydddddyg....",
-  "....gydddyg.....",
-  ".....gydyg......",
-  "......ggg.......",
+  "...gyddddddyg...",
+  "....gyddddyg....",
+  ".....gyddyg.....",
+  ".......gg.......",
   "................"
 ];
 export const brandPalette = {

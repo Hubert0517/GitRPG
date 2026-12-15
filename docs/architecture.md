@@ -134,3 +134,7 @@ The repository overview combines the title and repository name into a compact he
 ## Release kit
 
 The existing verification pipeline now captures five 1280x800 fixture screenshots using the actual browser viewport, generates an offline landing page from local assets, and assembles a private review kit after the extension package passes. Screenshots are test fixtures, not authenticated live-page evidence. A main-branch manual dispatch with an explicit draft flag can also create a version-matched draft after verification; normal pushes cannot publish. No extension runtime changes or new permissions.
+
+## v1.8.3 symmetric popup artwork
+
+The lodge PNG is regenerated from scripts/art.py using even-width spans centered on the 120-pixel scene's midpoint. Landscape shading is intentionally unchanged. The 16×16 brand grid is mirrored across its central axis and the popup displays a 32px icon. Existing build-generated icons inherit the revised sprite. Regression tests inspect the sprite rows and decode the actual lodge PNG to verify mirrored architectural pixels. No runtime dependency or permission changes.

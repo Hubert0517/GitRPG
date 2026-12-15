@@ -20,16 +20,7 @@ palette = dict(zip(".gsdtalbwrpcn", [
     "a7b878", "809455", "c5ca89", "486444", "31543f", "f5d491", "c89854",
     "914d37", "f1e3b8", "615664", "9860a6", "cda5e2", "263349"
 ]))
-crest = [
-    "nnnnnnnnnnnn", "naaaaaaaaaan", "nattttttttan", "nattawttttan",
-    "nattawttttan", "nattaaaaaaan", "nattawttttan", "nattawttttan",
-    "nnatawttannn", "nnnatawannn", "nnnnnaan nn".replace(" ", "n"),
-    "nnnnnnnnnnnn"
-]
-# Shield-shaped mark on an ink field.
-crest[9] = "nnnatawannnn"
-crest[10] = "nnnnaannnnnn"
-png("crest", crest, palette, 4)
+# The transparent crest is generated from src/brand.js by scripts/build.mjs.
 
 # A small guild lodge in a pine valley, drawn on a discrete pixel grid.
 colors = {**palette, **dict(zip("ABCDEFTUVXZ", [
@@ -64,19 +55,26 @@ for x, y, h in [(3,7,19),(12,10,17),(22,15,12),(31,14,13),(69,14,14),(78,9,18),(
         row(y+dy,x-reach,x,"d")
     row(y+h-2,x,x+2,"U")
     row(y+h-1,x,x+2,"U")
+# Every architectural row shares the same half-pixel axis at x=59.5.
+# Use half-open, even-width spans to preserve exact mirror symmetry.
+center = width // 2
+
+def centered(y, radius, color):
+    row(y, center-radius, center+radius, color)
+
 for y in range(15,27):
-    row(y, 41, 66, "U" if y % 3 == 0 else "T")
-for i in range(10):
-    row(8+i, 52-i-3, 52+i+4, "V" if i % 3 == 2 else "U")
-    row(8+i, 52-i-1, 52+i+2, "l" if i % 3 != 2 else "U")
-row(17,39,68,"V")
+    centered(y, 14, "U" if y % 3 == 0 else "T")
+for i in range(9):
+    centered(8+i, 4+i, "V" if i % 3 == 2 else "U")
+    centered(8+i, 2+i, "l" if i % 3 != 2 else "U")
+centered(17, 16, "V")
 for y in range(21,27):
-    row(y,51,56,"V")
+    centered(y, 3, "V")
 for y in range(20,24):
-    row(y,44,48,"a")
-    row(y,59,63,"a")
-row(22,44,48,"U")
-row(22,59,63,"U")
+    row(y, center-11, center-7, "a")
+    row(y, center+7, center+11, "a")
+row(22, center-11, center-7, "U")
+row(22, center+7, center+11, "U")
 for y in range(26,29):
-    row(y, 51-(y-26)*2, 56+(y-26)*3, "T")
+    centered(y, 3+(y-26)*2, "T")
 png("guild-lodge", canvas, colors, 3)

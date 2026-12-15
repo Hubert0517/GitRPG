@@ -24,6 +24,7 @@ body {
   border-bottom: 1px solid var(--rpg-gold);
 }
 .masthead img, .lodge { image-rendering: pixelated; }
+.masthead img { flex: 0 0 32px; width: 32px; height: 32px; object-fit: contain; }
 h1, h2 { margin: 0; font: 700 22px/1.14 var(--rpg-heading); }
 .lodge {
   height: 81px;
