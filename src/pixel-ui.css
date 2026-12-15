@@ -20,7 +20,7 @@
   font-family: var(--rpg-heading);
   font-weight: 600;
 }
-:root[data-ghrpg-theme][data-ghrpg-pixel="full"] :is(.ghrpg-button, .ghrpg-world-controls select, .ghrpg-class-caption, .ghrpg-quest-tag, .ghrpg-rail-link, .ghrpg-hall-link) {
+:root[data-ghrpg-theme][data-ghrpg-pixel="full"] :is(.ghrpg-button, .ghrpg-world-controls select, .ghrpg-quest-tag, .ghrpg-rail-link, .ghrpg-hall-link) {
   border-radius: 0 !important;
   font-family: var(--rpg-menu);
 }
@@ -37,7 +37,7 @@
 :root[data-ghrpg-theme][data-ghrpg-pixel="full"] :is(.ghrpg-button, .ghrpg-hall-link):active {
   box-shadow: inset 0 2px 0 var(--pixel-depth);
 }
-:root[data-ghrpg-theme][data-ghrpg-pixel="full"] :is(.ghrpg-card-art, .ghrpg-portrait canvas, .ghrpg-zone-scene) {
+:root[data-ghrpg-theme][data-ghrpg-pixel="full"] :is(.ghrpg-card-art, .ghrpg-zone-scene) {
   border-radius: 0 !important;
   outline: 2px solid var(--pixel-edge);
   box-shadow: 3px 3px 0 var(--pixel-inner);
@@ -180,7 +180,7 @@
 /* Full-detail typography: extend the pixel font to information-dense UI,
    including native repository file names, commit summaries and timestamps.
    Keep code, Markdown, editable fields and diff surfaces in native fonts. */
-:root[data-ghrpg-theme][data-ghrpg-pixel="full"] :is(.ghrpg-panel, .ghrpg-zone-hint, .ghrpg-hall-copy, .ghrpg-hall-link small, .ghrpg-rail-link small, .ghrpg-rail-head small, .ghrpg-class-caption, .ghrpg-quest-tag, [data-ghrpg-profile-part="journal-event"]) {
+:root[data-ghrpg-theme][data-ghrpg-pixel="full"] :is(.ghrpg-panel, .ghrpg-zone-hint, .ghrpg-hall-copy, .ghrpg-hall-link small, .ghrpg-rail-link small, .ghrpg-rail-head small, .ghrpg-quest-tag, [data-ghrpg-profile-part="journal-event"]) {
   font-family: var(--rpg-menu);
 }
 :root[data-ghrpg-theme][data-ghrpg-pixel="full"] .ghrpg-campaign-panel .ghrpg-field dt {

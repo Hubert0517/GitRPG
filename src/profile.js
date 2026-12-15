@@ -1,4 +1,3 @@
-import { classes } from "./settings.js";
 import { progression } from "./model.js";
 import { hashSeed } from "./world.js";
 import { pixelIcon, campaignIcon } from "./pixel.js";
@@ -24,24 +23,11 @@ function languageSummary(cards) {
   return [...languages.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
 }
 
-function sheetHeader(page, settings) {
+function sheetHeader(settings) {
   const head = make("header", "ghrpg-sheet-head");
   const title = make("h2", "ghrpg-sheet-title", settings.terminology ? "Adventurer Profile" : "Profile overview");
   if (settings.intensity !== "off") title.prepend(pixelIcon("standard", 21));
-  const portrait = make("div", "ghrpg-portrait");
-  if (settings.intensity !== "off") {
-    const sprite = pixelIcon("adventurer", 96, true);
-    sprite.setAttribute("aria-hidden", "false");
-    sprite.setAttribute("role", "img");
-    sprite.setAttribute("aria-label", "Pixel-art adventurer in a forest");
-    portrait.append(sprite);
-  }
-  if (page.self) {
-    const className = settings.terminology ? settings.character : classes[settings.character];
-    portrait.append(make("span", "ghrpg-class-caption", className));
-  }
   head.append(title);
-  if (portrait.childElementCount) head.append(portrait);
   return head;
 }
 
@@ -113,8 +99,8 @@ export class ProfileView {
       const progress = progression(ledger, page.owner);
       const languages = languageSummary(cards);
       native.set(sidebar, "sheet");
-      this.#add(sidebar, "head", JSON.stringify([page.owner, page.self, settings.character, settings.terminology, settings.intensity]),
-        () => sheetHeader(page, settings), (target, node) => target.prepend(node), additions);
+      this.#add(sidebar, "head", JSON.stringify([settings.terminology, settings.intensity]),
+        () => sheetHeader(settings), (target, node) => target.prepend(node), additions);
       this.#add(sidebar, "stats", JSON.stringify([page.owner, page.self, settings.xp, settings.intensity, progress, languages]),
         () => sheetStats(page, settings, progress, languages), (target, node) => target.append(node), additions);
     }
