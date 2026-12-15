@@ -176,3 +176,32 @@
   background: var(--guild-hover);
   box-shadow: inset 3px 0 0 var(--rpg-gold);
 }
+
+/* Full-detail typography: extend the pixel font to information-dense UI,
+   including native repository file names, commit summaries and timestamps.
+   Keep code, Markdown, editable fields and diff surfaces in native fonts. */
+:root[data-ghrpg-theme][data-ghrpg-pixel="full"] :is(.ghrpg-panel, .ghrpg-zone-hint, .ghrpg-hall-copy, .ghrpg-hall-link small, .ghrpg-rail-link small, .ghrpg-rail-head small, .ghrpg-class-caption, .ghrpg-quest-tag, [data-ghrpg-profile-part="journal-event"]) {
+  font-family: var(--rpg-menu);
+}
+:root[data-ghrpg-theme][data-ghrpg-pixel="full"] .ghrpg-campaign-panel .ghrpg-field dt {
+  font-size: 14px;
+  font-weight: 600;
+}
+:root[data-ghrpg-theme][data-ghrpg-pixel="full"] .ghrpg-campaign-panel .ghrpg-field dd {
+  font-size: 14px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+:root[data-ghrpg-theme][data-ghrpg-pixel="full"] .ghrpg-campaign-panel p.ghrpg-muted { font-size: 12px; }
+:root[data-ghrpg-theme][data-ghrpg-pixel="full"][data-ghrpg-site="archive"] :is(tr.react-directory-row, .js-navigation-item, [data-ghrpg-immersive-part="inventory-row"]) :is(td, a, span, div, relative-time, time):not(.markdown-body *, article *, pre *, code *, .blob-code *, .diff-table *, .monaco-editor *, .CodeMirror *, .cm-editor *, [contenteditable=true] *) {
+  font-family: var(--rpg-menu);
+}
+:root[data-ghrpg-theme][data-ghrpg-pixel="full"] :is(.AppHeader-context-item-label, .AppHeader-localBar a, .UnderlineNav-item, [data-component="Sidebar.Item"] > a, [data-component="Sidebar.SectionGroup"] h2, .filter-item, .menu-item, .gh-header-title, .js-issue-row h3, [data-listview-item-title-container] a, [data-component="BranchName"], .Box-title, .Subhead-heading, .discussion-sidebar-heading, .pinned-item-list-item-content .repo, .vcard-username, .p-nickname):not(.markdown-body *, article *, pre *, code *, .blob-code *, .diff-table *, .monaco-editor *, .CodeMirror *, .cm-editor *, [contenteditable=true] *) {
+  font-family: var(--rpg-menu);
+}
+:root[data-ghrpg-theme][data-ghrpg-pixel="full"][data-ghrpg-site="actions"] section[aria-label="Workflow runs"] [data-listview-component="items-list"] > li :is(a, span, strong, relative-time, time, h4):not(pre *, code *, [contenteditable=true] *) {
+  font-family: var(--rpg-menu);
+}
+:root[data-ghrpg-theme][data-ghrpg-pixel="full"] [data-ghrpg-profile-part="campaign"] :is(.pinned-item-desc, .pinned-item-meta, .repo, .pinned-item-list-item-content > p) {
+  font-family: var(--rpg-menu);
+}

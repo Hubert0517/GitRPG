@@ -110,3 +110,7 @@ The Actions list uses semantic React Primer component identifiers, verified agai
 ## v1.7.3 native GitHub mark pixelation
 
 Full detail now rasterizes the existing header SVG's simple native Octicon mark path using Path2D at 16x16, retaining its fill color, viewBox and fill rule. A binary alpha threshold creates hard pixel edges; the decorative canvas uses the original SVG's display bounds and is pointer-transparent. No serialized SVG, external image or network request is used. The original SVG and accessible home link remain intact. Unsupported or empty SVGs stay native, as do Subtle/Off, authentication and forced-colors mode. The independent extension and popup crest are unchanged. The browser regression test compares the complete alpha mask against the actual source path and verifies restoration.
+
+## v1.7.4 full-detail typography
+
+Extend the full-detail font to campaign field labels and values, file-list names, commit summaries, timestamps, native workflow rows and selected navigation/profile UI. Route and semantic selectors avoid changing document prose, code, diffs and editable controls. The campaign summary uses slightly larger pixel text and wraps long values. No new script, font or network request is required. Browser fixtures assert computed font families on campaign fields, directory names, commit links and timestamps, and verify Subtle restores the original file-list typography and README/code remain native.

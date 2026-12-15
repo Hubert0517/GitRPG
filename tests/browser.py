@@ -286,6 +286,8 @@ with sync_playwright() as playwright, tempfile.TemporaryDirectory() as directory
     page.goto("https://github.com/fernsmith/toolkit")
     expect(page.get_by_role("region", name="Adventure Campaign")).to_be_visible()
     assert "12" in page.get_by_role("region", name="Adventure Campaign").inner_text()
+    assert page.locator(".ghrpg-campaign-panel .ghrpg-field dt").first.evaluate("(n) => getComputedStyle(n).fontFamily.includes('GitRPG Pixel')")
+    assert page.locator(".ghrpg-campaign-panel .ghrpg-field dd a").first.evaluate("(n) => getComputedStyle(n).fontFamily.includes('GitRPG Pixel')")
     page.evaluate("(board) => { history.pushState({}, '', '/fernsmith/toolkit/issues'); document.querySelector('main').replaceWith(new DOMParser().parseFromString(board, 'text/html').querySelector('main')); }", BOARD)
     expect(page.get_by_role("region", name="Adventure Campaign")).to_have_count(0)
     expect(page.get_by_role("region", name="Quest Board")).to_have_count(1)
@@ -390,8 +392,12 @@ with sync_playwright() as playwright, tempfile.TemporaryDirectory() as directory
     page.goto("https://github.com/fernsmith/toolkit")
     page.evaluate("""() => {
         const table = document.createElement('table');
-        table.innerHTML = '<tbody><tr class="react-directory-row"><td><div class="react-directory-filename-column"><svg class="octicon-file-directory-fill" aria-hidden="true"></svg><a href="/fernsmith/toolkit/tree/main/src">src</a></div></td><td>Source files</td></tr><tr class="react-directory-row"><td><div class="react-directory-filename-column"><svg class="octicon-file" aria-hidden="true"></svg><a href="/fernsmith/toolkit/blob/main/README.md">README.md</a></div></td><td>Documentation</td></tr></tbody>';
+        table.innerHTML = '<tbody><tr class="react-directory-row"><td><div class="react-directory-filename-column"><svg class="octicon-file-directory-fill" aria-hidden="true"></svg><a href="/fernsmith/toolkit/tree/main/src">src</a></div></td><td><a href="/fernsmith/toolkit/commit/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa">Source files</a></td><td><relative-time datetime="2025-10-11T12:30:00Z">4 hours ago</relative-time></td></tr><tr class="react-directory-row"><td><div class="react-directory-filename-column"><svg class="octicon-file" aria-hidden="true"></svg><a href="/fernsmith/toolkit/blob/main/README.md">README.md</a></div></td><td>Documentation</td></tr></tbody>';
         document.querySelector('#repo-content-pjax-container').append(table);
+        const content = document.createElement('div');
+        content.className = 'markdown-body';
+        content.innerHTML = '<p id="native-prose" style="font-family:serif">README prose</p><pre id="native-code" style="font-family:monospace">const x = 1;</pre>';
+        document.querySelector('#repo-content-pjax-container').append(content);
     }""")
     expect(page.locator('[data-ghrpg-immersive-part="inventory-row"]')).to_have_count(2)
     expect(page.locator(".ghrpg-inventory-art")).to_have_count(2)
@@ -399,7 +405,17 @@ with sync_playwright() as playwright, tempfile.TemporaryDirectory() as directory
     expect(page.locator("[data-ghrpg-campaign-shell]")).to_have_attribute("data-ghrpg-campaign-shell", "inline")
     expect(page.get_by_role("navigation", name="Campaign shortcuts").get_by_role("link", name="Quest Board Issues")).to_have_attribute("href", "/fernsmith/toolkit/issues")
     expect(page.get_by_role("link", name="README.md")).to_have_attribute("href", "/fernsmith/toolkit/blob/main/README.md")
+    for selector in ['.react-directory-filename-column a', '.react-directory-row td:nth-child(2) a', '.react-directory-row relative-time']:
+        assert page.locator(selector).first.evaluate("(n) => getComputedStyle(n).fontFamily.includes('GitRPG Pixel')"), selector
+    for selector in ["#native-prose", "#native-code"]:
+        assert page.locator(selector).evaluate("(n) => !getComputedStyle(n).fontFamily.includes('GitRPG Pixel')")
     capture(page, "inventory.png")
+    popup.get_by_label("Pixel art", exact=True).select_option("subtle")
+    expect(page.locator("html")).to_have_attribute("data-ghrpg-pixel", "subtle")
+    assert page.locator(".react-directory-filename-column a").first.evaluate("(n) => !getComputedStyle(n).fontFamily.includes('GitRPG Pixel')")
+    popup.get_by_label("Pixel art", exact=True).select_option("full")
+    expect(page.locator("html")).to_have_attribute("data-ghrpg-pixel", "full")
+    assert page.locator(".react-directory-filename-column a").first.evaluate("(n) => getComputedStyle(n).fontFamily.includes('GitRPG Pixel')")
     popup.get_by_label("Immersive layout").uncheck()
     expect(page.locator(".ghrpg-inventory-art")).to_have_count(0)
     expect(page.locator("[data-ghrpg-immersive-part]")).to_have_count(0)

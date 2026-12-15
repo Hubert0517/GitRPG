@@ -98,3 +98,7 @@ Full detail now styles modern React Primer Actions components, including workflo
 ### v1.7.3 native GitHub logo
 
 Full detail pixelates the original GitHub header mark into a 16x16 canvas, retaining its silhouette and native color. The homepage link and original SVG are preserved; Subtle/Off restores the native visual. GitRPG's own extension icon remains a separate guild crest. No external image requests or new permissions are required.
+
+### v1.7.4 expanded pixel typography
+
+Full detail now extends the pixel font to campaign statistics and links, repository file names, commit summaries, timestamps and additional navigation and workflow text. Code, diffs, Markdown prose and editable content remain readable in their native fonts. Switch to Subtle to restore standard interface typography.
