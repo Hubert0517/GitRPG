@@ -4,7 +4,9 @@ export const terrainNames = ["Grassland", "Forest", "Village", "Fortress", "Cast
 export const terrainSprites = ["", "pine", "lodge", "fortress", "castle"];
 
 export function hashSeed(value) {
-  return [...String(value)].reduce((hash, char) => Math.imul(hash ^ char.charCodeAt(0), 16777619) >>> 0, 2166136261);
+  let hash = 2166136261;
+  for (const char of String(value)) hash = Math.imul(hash ^ char.charCodeAt(0), 16777619) >>> 0;
+  return hash;
 }
 
 const ground = [
@@ -40,25 +42,31 @@ export function paintWorld(canvas, calendar, intensity) {
   };
   const river = y => Math.round(width * .54 + 28 * Math.cos(y / 33) - 15 * Math.sin(y / 13));
 
+  // Coast and ridge only depend on x; the river and border only on y.
+  // Reuse those values without changing the deterministic terrain geometry.
+  const columns = Array.from({ length: Math.ceil(width / 3) }, (_, index) => {
+    const x = index * 3;
+    return { x, bottom: coast(x), top: ridge(x) };
+  });
   rect("#225e7b", 0, 0, width, height);
   for (let y = 0; y < height; y += 3) {
-    for (let x = 0; x < width; x += 3) {
+    const border = 7 + Math.round(4 * Math.cos(y / 17));
+    const riverX = river(y);
+    for (const { x, bottom, top: ridgeY } of columns) {
       const n = noise(x, y);
-      const bottom = coast(x);
-      const border = 7 + Math.round(4 * Math.cos(y / 17));
-      const land = y >= ridge(x) && y < bottom && x >= border + 10 && x < width - border;
+      const land = y >= ridgeY && y < bottom && x >= border + 10 && x < width - border;
       if (land) {
         const palette = y > bottom - 4 ? ["#4f645b", "#616954", "#7b7963"]
           : y > bottom - 12 ? ["#7e6652", "#ac8a63", "#d6ba84"] : ground[terrainBand(x, y)];
         rect(palette[n % palette.length], x, y, 3, 3);
-        const stream = Math.abs(x - river(y));
+        const stream = Math.abs(x - riverX);
         if (stream < 5 + y / 46) rect(water[n % 4], x, y, 3, 3);
         else if (stream > 14 && y < bottom - 13 && n % 31 === 0) {
           rect("#527b45", x, y + 1, 2, 1);
           rect("#c7cf83", x + 1, y, 1, 1);
         }
         else if (stream < 8 + y / 46 && y < bottom - 6) rect("#b2be71", x, y, 3, 3);
-      } else if (x >= 15 && x < width - 2 && (Math.abs(y - bottom) < 6 || Math.abs(y - ridge(x)) < 4)) {
+      } else if (x >= 15 && x < width - 2 && (Math.abs(y - bottom) < 6 || Math.abs(y - ridgeY) < 4)) {
         rect(["#448f9b", "#69aebb", "#a3cfca"][n % 3], x, y, 3, 2);
       } else if (n % 39 === 0) {
         rect(water[2 + n % 2], x, y, 6 + n % 8, 1);

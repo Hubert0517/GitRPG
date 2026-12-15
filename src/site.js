@@ -1,4 +1,4 @@
-import { pixelIcon } from "./pixel.js";
+import { pixelIcon, areaScene } from "./pixel.js";
 
 const mark = "data-ghrpg-site-part";
 const owned = "data-ghrpg-owned";
@@ -49,7 +49,7 @@ function visibleAnchor() {
   return document.querySelector('main, [role="main"], #js-repo-pjax-container, #repo-content-pjax-container');
 }
 
-function createBanner(zone, terminology, intensity) {
+function createBanner(zone, terminology, intensity, mode) {
   const [title, subtitle, sprite] = zones[zone];
   const banner = document.createElement("div");
   banner.className = "ghrpg-zone-banner";
@@ -64,6 +64,11 @@ function createBanner(zone, terminology, intensity) {
   hint.textContent = terminology ? subtitle : "GitRPG";
   words.append(name, hint);
   banner.append(words);
+  if (intensity === "full") {
+    const art = areaScene(sprite, mode, intensity);
+    art.className = "ghrpg-zone-scene";
+    banner.append(art);
+  }
   return banner;
 }
 
@@ -100,13 +105,14 @@ export class SiteView {
 
     const immersiveHome = zone === "dashboard" && settings.immersive && Boolean(document.querySelector('meta[name="user-login"]')?.content);
     const anchor = Object.hasOwn(zones, zone) && !immersiveHome ? visibleAnchor() : null;
-    const signature = [zone, settings.terminology, settings.intensity].join(":");
+    const mode = document.documentElement.dataset.ghrpgTheme ?? "light";
+    const signature = [zone, settings.terminology, settings.intensity, mode].join(":");
     if (this.#banner && (!anchor || this.#banner.anchor !== anchor || this.#banner.signature !== signature || !this.#banner.node.isConnected)) {
       this.#banner.node.remove();
       this.#banner = null;
     }
     if (anchor && !this.#banner) {
-      const node = createBanner(zone, settings.terminology, settings.intensity);
+      const node = createBanner(zone, settings.terminology, settings.intensity, mode);
       anchor.prepend(node);
       this.#banner = { node, anchor, signature };
     }

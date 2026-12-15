@@ -119,3 +119,6 @@
 :root[data-ghrpg-theme][data-ghrpg-pixel="full"] .ghrpg-campaign-panel {
   box-shadow: 0 2px 0 var(--rpg-line), inset 0 0 0 3px var(--rpg-surface);
 }
+
+:root[data-ghrpg-theme] .ghrpg-panel :focus-visible { outline-color: var(--rpg-focus); }
+:root[data-ghrpg-theme="dark"] .ghrpg-button:hover { background: var(--rpg-banner-edge); }

@@ -19,8 +19,8 @@
   --button-default-borderColor-rest: var(--rpg-line);
 }
 :root[data-ghrpg-theme="dark"][data-ghrpg-site] {
-  --guild-hover: #35483f;
-  --guild-nav: #182e2c;
+  --guild-hover: #34445a;
+  --guild-nav: #202e49;
   --guild-nav-border: #b8a06b;
 }
 
@@ -154,4 +154,26 @@
   :root[data-ghrpg-theme] .ghrpg-zone-banner { border-color: CanvasText; }
   :root[data-ghrpg-theme] .ghrpg-tab-art { display: none; }
   :root[data-ghrpg-theme] a[data-ghrpg-site-part="tab"] > svg[aria-hidden="true"] { display: revert; }
+}
+
+/* Illustrated zone headers use a bounded static canvas, with a text-first
+   responsive layout. No continuous animation or page-loading overlay. */
+:root[data-ghrpg-theme] .ghrpg-zone-banner {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(105deg, var(--rpg-banner), var(--rpg-banner-edge));
+  padding: 10px 14px;
+}
+:root[data-ghrpg-theme] .ghrpg-zone-banner > div { flex: 1 1 auto; }
+:root[data-ghrpg-theme] .ghrpg-zone-banner .ghrpg-zone-scene {
+  display: block;
+  width: min(30%, 240px);
+  height: auto;
+  aspect-ratio: 3 / 1;
+  flex: 0 1 240px;
+  min-width: 0;
+  border: 1px solid var(--rpg-gold);
+}
+@media (max-width: 700px) {
+  :root[data-ghrpg-theme] .ghrpg-zone-banner .ghrpg-zone-scene { display: none; }
 }

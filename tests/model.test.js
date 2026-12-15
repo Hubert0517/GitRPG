@@ -95,3 +95,10 @@ test("world rendering stays deterministic and preserves calendar geometry", () =
   assert.deepEqual(render(), render());
   assert.equal(paintWorld({ getContext: () => null }, calendar, "full"), false);
 });
+
+test("hash optimization retains previous deterministic seed semantics", () => {
+  for (const value of ["2025-01-01", "123:99:30", "冒險", "guild 🏰", "", 123]) {
+    const reference = [...String(value)].reduce((hash, char) => Math.imul(hash ^ char.charCodeAt(0), 16777619) >>> 0, 2166136261);
+    assert.equal(hashSeed(value), reference);
+  }
+});

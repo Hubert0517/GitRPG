@@ -175,3 +175,88 @@ export function guildPanorama() {
   }
   return canvas;
 }
+
+/* Static, original area illustrations. A small bounded cache avoids redrawing
+   the same artwork during navigation; no animation or external assets. */
+const sceneCache = new Map();
+const scenePalettes = {
+  light: { sky: "#82b4c4", horizon: "#d5e3c6", hills: "#547f63", ground: "#80a45e", shade: "#426c4b", path: "#dac18a", cloud: "#fff0d2", glint: "#f5d78b", water: "#397f91" },
+  dark: { sky: "#202b4c", horizon: "#505a79", hills: "#34475b", ground: "#395e56", shade: "#263f45", path: "#9b8967", cloud: "#747e9e", glint: "#f8d78b", water: "#244d69" }
+};
+export function areaScene(area = "lodge", mode = "light", detail = "full") {
+  const key = [area, mode, detail].join(":");
+  const canvas = document.createElement("canvas");
+  canvas.width = 240;
+  canvas.height = 80;
+  canvas.setAttribute("aria-hidden", "true");
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return canvas;
+  ctx.imageSmoothingEnabled = false;
+  if (sceneCache.has(key)) {
+    ctx.drawImage(sceneCache.get(key), 0, 0);
+    return canvas;
+  }
+  const p = scenePalettes[mode] ?? scenePalettes.light;
+  const rect = (c, x, y, w, h) => { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); };
+  rect(p.sky, 0, 0, 240, 80);
+  rect(p.horizon, 0, 27, 240, 28);
+  if (mode === "dark") {
+    rect("#f4e7bd", 204, 7, 9, 13);
+    rect("#f4e7bd", 202, 10, 13, 7);
+    rect(p.sky, 210, 5, 6, 10);
+    for (let i = 0; i < 18; i++) rect(p.glint, (i * 37 + 11) % 236, 4 + i * 11 % 24, 1, 1);
+  } else {
+    for (const [x, y] of [[12, 9], [97, 16], [185, 7]]) {
+      rect(p.cloud, x, y, 27, 4);
+      rect(p.cloud, x + 6, y - 3, 13, 3);
+    }
+  }
+  for (let x = -12; x < 240; x += 39) paintSprite(ctx, "mountain", x, 22 + (x + 12) % 7, 3);
+  rect(p.hills, 0, 49, 240, 31);
+  rect(p.ground, 0, 60, 240, 20);
+  for (let y = 54; y < 80; y++) {
+    const center = 143 + Math.floor((y - 54) * 1.3);
+    const w = 4 + Math.floor((y - 54) / 2);
+    rect(p.shade, center - w - 2, y, 2 * w + 4, 1);
+    rect(p.path, center - w, y, 2 * w, 1);
+  }
+  const art = {
+    lodge: ["lodge", "windmill"], fortress: ["fortress", "standard"],
+    castle: ["castle", "lodge"], mountain: ["mountain", "bridge"],
+    crystal: ["crystal", "fortress"], standard: ["lodge", "standard"],
+    bridge: ["bridge", "windmill"]
+  }[area] ?? ["lodge", "standard"];
+  if (area === "mountain" || area === "bridge") {
+    rect(p.water, 0, 68, 240, 12);
+    for (let x = 4; x < 240; x += 21) rect(p.horizon, x, 73 + x % 4, 7, 1);
+  }
+  paintSprite(ctx, art[0], 125, 27, 3);
+  paintSprite(ctx, art[1], 177, 44, 2);
+  for (const [x,y] of [[3,45],[24,52],[49,47],[74,58],[218,45]]) {
+    paintSprite(ctx, x % 2 ? "pine" : "canopy", x, y - 9, 2);
+  }
+  if (detail === "full") {
+    for (let i = 0; i < 36; i++) {
+      const x = (i * 43 + 9) % 238;
+      const y = 64 + i * 7 % 15;
+      if (x < 126 || x > 192) rect(i % 5 ? p.shade : p.glint, x, y, 2, 1);
+    }
+  }
+  if (mode === "dark") {
+    // Keep architecture legible while retaining warm, intentional highlights.
+    ctx.fillStyle = "#17243b33";
+    ctx.fillRect(0, 27, 240, 53);
+    for (const x of [18, 105, 195]) {
+      rect("#f4ca75", x, 60, 2, 3);
+      rect("#a78a62", x, 63, 1, 5);
+    }
+  }
+  if (sceneCache.size < 24) {
+    const source = document.createElement("canvas");
+    source.width = canvas.width;
+    source.height = canvas.height;
+    source.getContext("2d")?.drawImage(canvas, 0, 0);
+    sceneCache.set(key, source);
+  }
+  return canvas;
+}

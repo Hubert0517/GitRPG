@@ -406,3 +406,19 @@
 @media (max-width: 650px) {
   :root[data-ghrpg-theme] .ghrpg-world-controls { justify-content: flex-start; }
 }
+
+/* Shared framing with a distinct twilight palette. Preserve the map's
+   original data colors, calendar geometry and readable terrain legend. */
+:root[data-ghrpg-theme] :is(.ghrpg-world-header, .ghrpg-sheet-head .ghrpg-sheet-title) {
+  background: linear-gradient(110deg, var(--rpg-banner), var(--rpg-banner-edge));
+}
+:root[data-ghrpg-theme] :is(.ghrpg-overworld, [data-ghrpg-profile-part="sheet"], [data-ghrpg-profile-part="journal"], [data-ghrpg-profile-part="campaign"]) {
+  box-shadow: 0 2px 0 var(--rpg-frame-shadow);
+}
+:root[data-ghrpg-theme="dark"] .ghrpg-portrait {
+  background: linear-gradient(#34435c, #50677a 70%, #395e56 70%);
+}
+:root[data-ghrpg-theme] .ghrpg-world-day:focus-visible {
+  outline: 2px solid #fff3b0;
+  outline-offset: -2px;
+}

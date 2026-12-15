@@ -176,3 +176,37 @@
   :root[data-ghrpg-theme] .ghrpg-rail-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   :root[data-ghrpg-theme] .ghrpg-rail-link { padding: 6px; }
 }
+
+/* Consistent compact RPG panel treatment with interaction-only motion. */
+:root[data-ghrpg-theme] :is(.ghrpg-hall-copy, .ghrpg-rail-head) {
+  background-color: var(--rpg-banner);
+}
+:root[data-ghrpg-theme] .ghrpg-hall-copy {
+  background: linear-gradient(0deg, #15252df5, #15252dc9 68%, #15252d00);
+}
+:root[data-ghrpg-theme] .ghrpg-rail-head {
+  background: linear-gradient(110deg, var(--rpg-banner), var(--rpg-banner-edge));
+}
+:root[data-ghrpg-theme] :is(.ghrpg-hall-link, .ghrpg-rail-link):focus-visible {
+  outline-color: var(--rpg-focus);
+}
+:root[data-ghrpg-theme] .ghrpg-hall-link {
+  min-height: 58px;
+  box-sizing: border-box;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-ghrpg-motion="true"] :is(.ghrpg-hall-link, .ghrpg-rail-link) {
+    transition: background-color 120ms ease, border-color 120ms ease;
+  }
+  :root[data-ghrpg-motion="true"] :is(.ghrpg-hall-link, .ghrpg-rail-link) canvas {
+    transition: transform 120ms ease-out;
+  }
+  :root[data-ghrpg-motion="true"] :is(.ghrpg-hall-link, .ghrpg-rail-link):is(:hover, :focus-visible) canvas {
+    transform: translateY(-2px);
+  }
+}
+@media (forced-colors: active) {
+  :root[data-ghrpg-theme] :is(.ghrpg-hall-landscape, .ghrpg-zone-scene) { display: none; }
+  :root[data-ghrpg-theme] .ghrpg-hall-copy { background: Canvas; }
+  :root[data-ghrpg-theme] .ghrpg-hall-copy :is(h2,p) { color: CanvasText; }
+}

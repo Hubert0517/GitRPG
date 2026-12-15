@@ -104,3 +104,8 @@ dialog::backdrop { background: #101918a8; }
   .switch { appearance: auto; }
   .switch::after { display: none; }
 }
+
+.guild-popup .masthead {
+  background: linear-gradient(110deg, var(--rpg-banner), var(--rpg-banner-edge));
+}
+.guild-popup :focus-visible { outline-color: var(--rpg-focus); }

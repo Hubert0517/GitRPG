@@ -70,3 +70,7 @@ Enable **Immersive layout** in the popup for the illustrated Guild Hall, native 
 ### Faster startup and campaign navigation (v1.4)
 
 The theme initializes earlier, repeated mutation-driven renders are coalesced, and pixel icons and calendar signatures are reused. On wide repository pages with the supported code-view container, a campaign sidebar appears; other layouts receive an inline rail. Native GitHub tabs and file operations remain available. For local performance diagnostics in DevTools, read `document.documentElement.dataset.ghrpgRefreshCount`, `ghrpgCalendarReads`, `ghrpgLastRenderMs` and `ghrpgMaxRenderMs`. These are per-document diagnostics, not verified speedup percentages. Turn off Immersive layout for the classic layout.
+
+### Art and animation polish (v1.5)
+
+Explore illustrated area banners, a day/night Guild Hall, an updated twilight palette and restrained hover/focus effects. Full pixel detail enables area illustrations; subtle/off reduces decorative art. Motion respects both the popup toggle and system reduced-motion preferences. The contribution map keeps its original readable terrain palette. No continuous animation loop or external artwork requests are used.

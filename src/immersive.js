@@ -1,4 +1,4 @@
-import { pixelIcon, guildPanorama } from "./pixel.js";
+import { pixelIcon, areaScene } from "./pixel.js";
 import { siteZone } from "./site.js";
 
 const owned = "data-ghrpg-owned";
@@ -34,13 +34,13 @@ function nativePath(link) {
   }
 }
 
-function hero(settings) {
+function hero(settings, mode) {
   const section = make("section", "ghrpg-guild-hall");
   section.setAttribute(owned, "");
   section.setAttribute("aria-label", settings.terminology ? "Guild Hall" : "GitHub home shortcuts");
   const head = make("div", "ghrpg-hall-head");
   if (settings.intensity !== "off") {
-    const art = guildPanorama();
+    const art = areaScene("lodge", mode, settings.intensity);
     art.className = "ghrpg-hall-landscape";
     head.append(art);
   }
@@ -144,13 +144,14 @@ export class ImmersiveView {
     const marked = new Map();
     const main = document.querySelector('main, [role="main"]');
     const home = zone === "dashboard" && Boolean(document.querySelector('meta[name="user-login"]')?.content) ? main : null;
-    const sig = [settings.terminology, settings.intensity].join(":");
+    const mode = root.dataset.ghrpgTheme ?? "light";
+    const sig = [settings.terminology, settings.intensity, mode].join(":");
     if (this.#hero && (!home || this.#hero.anchor !== home || this.#hero.sig !== sig || !this.#hero.node.isConnected)) {
       this.#hero.node.remove();
       this.#hero = null;
     }
     if (home && !this.#hero) {
-      const node = hero(settings);
+      const node = hero(settings, mode);
       home.prepend(node);
       this.#hero = { anchor: home, node, sig };
     }
