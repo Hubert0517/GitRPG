@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { campaignProgress, classify, progression, record } from "../src/model.js";
-import { hashSeed } from "../src/world.js";
+import { hashSeed, paintWorld, worldSize } from "../src/world.js";
 import { defaults, normalize } from "../src/settings.js";
 
 const event = {
@@ -76,4 +76,22 @@ test("invalid records and generic flags cannot mint achievements", () => {
   assert.equal(record(ledger, { ...event, date: "invalid" }, defaults.rates), ledger);
   const contribution = record(ledger, { ...event, kind: "contribution", source: event.date, bug: true, documentation: true }, defaults.rates);
   assert.deepEqual(progression(contribution, event.account).earned, ["First Adventure"]);
+});
+
+test("world rendering stays deterministic and preserves calendar geometry", () => {
+  const calendar = { columns: 2, cells: Array.from({ length: 14 }, (_, i) => ({
+    date: `2025-01-${String(i + 1).padStart(2, "0")}`,
+    row: i % 7, column: Math.floor(i / 7), level: i % 5, count: i % 5
+  })) };
+  const render = () => {
+    const operations = [];
+    const ctx = { fillStyle: "", fillRect(...coords) { operations.push([this.fillStyle, ...coords]); } };
+    const canvas = { getContext: () => ctx };
+    assert.equal(paintWorld(canvas, calendar, "full"), true);
+    assert.equal(canvas.width, worldSize(2).width);
+    assert.equal(canvas.height, worldSize(2).height);
+    return operations;
+  };
+  assert.deepEqual(render(), render());
+  assert.equal(paintWorld({ getContext: () => null }, calendar, "full"), false);
 });

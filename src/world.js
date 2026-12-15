@@ -8,11 +8,11 @@ export function hashSeed(value) {
 }
 
 const ground = [
-  ["#7f9d4a", "#85a44e", "#85a44e", "#89a852"],
-  ["#5d8748", "#658d4c", "#6b934d", "#6b934d"],
-  ["#9db25b", "#9db25b", "#a6b95f", "#b1bf65"]
+  ["#82a54e", "#86ab51", "#86ab51", "#8eb257"],
+  ["#527e4a", "#608e50", "#659450", "#699852"],
+  ["#a6bd65", "#aabe69", "#b2c56b", "#bacb72"]
 ];
-const water = ["#214d67", "#285b74", "#306b83", "#3a8395"];
+const water = ["#17445e", "#225e7b", "#307e9a", "#49a4b2"];
 const dim = { left: 26, top: 45, stepX: 17, stepY: 21, height: 249 };
 
 export function worldSize(columns) {
@@ -40,7 +40,7 @@ export function paintWorld(canvas, calendar, intensity) {
   };
   const river = y => Math.round(width * .54 + 28 * Math.cos(y / 33) - 15 * Math.sin(y / 13));
 
-  rect("#285b74", 0, 0, width, height);
+  rect("#225e7b", 0, 0, width, height);
   for (let y = 0; y < height; y += 3) {
     for (let x = 0; x < width; x += 3) {
       const n = noise(x, y);
@@ -53,6 +53,10 @@ export function paintWorld(canvas, calendar, intensity) {
         rect(palette[n % palette.length], x, y, 3, 3);
         const stream = Math.abs(x - river(y));
         if (stream < 5 + y / 46) rect(water[n % 4], x, y, 3, 3);
+        else if (stream > 14 && y < bottom - 13 && n % 31 === 0) {
+          rect("#527b45", x, y + 1, 2, 1);
+          rect("#c7cf83", x + 1, y, 1, 1);
+        }
         else if (stream < 8 + y / 46 && y < bottom - 6) rect("#b2be71", x, y, 3, 3);
       } else if (x >= 15 && x < width - 2 && (Math.abs(y - bottom) < 6 || Math.abs(y - ridge(x)) < 4)) {
         rect(["#448f9b", "#69aebb", "#a3cfca"][n % 3], x, y, 3, 2);
@@ -67,20 +71,29 @@ export function paintWorld(canvas, calendar, intensity) {
   for (let x = 30; x < width - 19; x += 2) {
     const y = trail(x);
     if (Math.abs(x - river(y)) > 10) {
-      rect("#a99560", x, y - 3, 2, 7);
-      rect("#d6bf7a", x, y - 2, 2, 4);
+      rect("#776b49", x, y - 4, 2, 9);
+      rect("#bba06b", x, y - 3, 2, 7);
+      rect("#e1cb8c", x, y - 2, 2, 4);
     }
   }
   if (intensity !== "off") {
     for (let x = 24; x < width - 16; x += 9) {
       const n = noise(x, 9);
       const y = ridge(x) + 4;
-      if (n % 11 < 3 && Math.abs(x - river(y)) > 18) paintSprite(ctx, "pine", x, y - 7, n % 2 + 1, !!(n & 16));
+      if (n % 11 < 5 && Math.abs(x - river(y)) > 18) {
+        paintSprite(ctx, n % 3 ? "pine" : "canopy", x, y - 9, n % 2 + 1, !!(n & 16));
+        if (intensity === "full" && n % 3 === 0) paintSprite(ctx, "canopy", x - 5, y + 5, 1);
+      }
       if (n % 11 === 4 && x < width * .47 && x > width * .16) {
         paintSprite(ctx, "mountain", x - 12, y - 22, 3);
         paintSprite(ctx, "mountain", x + 10, y - 13, 2, true);
       }
-      if (n % 13 === 4) paintSprite(ctx, "canopy", x, coast(x) - 20, 1, !!(n & 16));
+      if (n % 13 === 4) paintSprite(ctx, "canopy", x, coast(x) - 17, 1, !!(n & 16));
+      if (intensity === "full" && n % 17 === 0) {
+        const shore = coast(x);
+        rect("#d8e2cd", x, shore + 2, 7, 1);
+        rect("#8fc8ca", x + 3, shore + 5, 11, 1);
+      }
     }
     for (let y = 48; y < 207; y += 7) {
       const x = river(y);
@@ -106,8 +119,12 @@ export function paintWorld(canvas, calendar, intensity) {
       if (intensity === "full" && n % 5 === 1) rect("#ebd793", x + 8, y + 8, 2, 2);
       continue;
     }
-    rect(cell.level === 1 ? "#507b46" : "#879651", x + 3, y + 5, stepX - 4, stepY - 5);
-    if (cell.level > 1) rect("#bbad76", x + 1, y + stepY - 4, stepX - 1, 2);
+    // Keep each activity landmark centered inside its original date cell.
+    rect(cell.level === 1 ? "#527f46" : "#758b4b", x + 3, y + 5, stepX - 5, stepY - 6);
+    if (cell.level > 1) {
+      rect("#5c7043", x + 2, y + stepY - 5, stepX - 3, 3);
+      rect("#d7bf82", x + 3, y + stepY - 5, stepX - 5, 2);
+    }
     if (cell.level === 1 && intensity === "full") paintSprite(ctx, "canopy", x + 1, y + 1, 1, !!(n & 32));
     const sprite = cell.level === 4 && n % 3 === 0 ? "crystal" : terrainSprites[cell.level];
     paintSprite(ctx, sprite, x + (cell.level === 1 ? 6 : 1), y + (cell.level === 1 ? 7 : 4), 1, !!(n & 32));

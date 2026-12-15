@@ -7,7 +7,7 @@ permissions:
 
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -23,6 +23,14 @@ jobs:
       - run: python -m pip install playwright==1.59.0
       - run: python -m playwright install --with-deps chromium
       - run: npm run test:browser
+        env:
+          RPG_SCREENSHOTS: ${{ runner.temp }}/rpg-screenshots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rpg-browser-screenshots
+          path: ${{ runner.temp }}/rpg-screenshots
+          if-no-files-found: ignore
       - run: npm run package
       - uses: actions/upload-artifact@v4
         with:

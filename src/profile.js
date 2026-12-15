@@ -1,7 +1,7 @@
 import { classes } from "./settings.js";
 import { progression } from "./model.js";
 import { hashSeed } from "./world.js";
-import { pixelIcon } from "./pixel.js";
+import { pixelIcon, campaignIcon } from "./pixel.js";
 
 const owned = "data-ghrpg-owned";
 const treatment = "data-ghrpg-profile-part";
@@ -134,8 +134,7 @@ export class ProfileView {
       const visibility = card.querySelector(".Label") ? "" : ["public", "private", "internal"].find(value => card.classList.contains(value));
       this.#add(card, "card", JSON.stringify([title?.getAttribute("href"), visibility]), () => {
         const art = make("div", "ghrpg-card-art");
-        const options = ["lodge", "standard", "fortress", "castle"];
-        art.append(pixelIcon(options[hashSeed(title?.textContent.trim() ?? "") % options.length], 52));
+        art.append(campaignIcon(hashSeed(title?.getAttribute("href") ?? title?.textContent.trim() ?? "")));
         if (visibility) art.append(make("span", "ghrpg-card-visibility", visibility));
         return art;
       }, (target, node) => target.prepend(node), additions);

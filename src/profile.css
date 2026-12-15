@@ -257,3 +257,71 @@
 }
 
 :root[data-ghrpg-theme] .d-flex:has(> #year-list-container[data-ghrpg-map-source]) > :first-child { width: 100%; }
+
+/* Guild visual polish: scoped to enabled RPG surfaces, no native controls moved. */
+:root[data-ghrpg-theme] .ghrpg-world-header,
+:root[data-ghrpg-theme] .ghrpg-sheet-head .ghrpg-sheet-title {
+  background: linear-gradient(110deg, #19382e, #315a41 72%, #1c3c36);
+  box-shadow: inset 0 1px #ffffff24;
+  letter-spacing: .015em;
+}
+:root[data-ghrpg-theme] .ghrpg-overworld { border-width: 2px; }
+:root[data-ghrpg-theme] .ghrpg-world-scroll {
+  border-block: 3px double var(--rpg-gold);
+}
+:root[data-ghrpg-theme] .ghrpg-world-legend {
+  padding: 10px 12px 5px;
+  gap: 5px 16px;
+  font-size: 12px;
+}
+:root[data-ghrpg-theme] .ghrpg-world-legend li {
+  min-height: 20px;
+}
+:root[data-ghrpg-theme] .ghrpg-portrait {
+  position: relative;
+  min-height: 128px;
+  background: linear-gradient(#86b3b9, #b9cbb1 70%, #71935b 70%);
+  box-shadow: inset 0 0 0 4px #735b3733;
+}
+:root[data-ghrpg-theme] .ghrpg-portrait canvas {
+  width: 112px;
+  height: 112px;
+  outline: 2px solid #e6d29a;
+}
+:root[data-ghrpg-theme] .ghrpg-card-art {
+  flex-basis: 74px;
+  background: #8cb8b6;
+  outline: 1px solid var(--rpg-gold);
+  box-shadow: 2px 2px #71552d30;
+}
+:root[data-ghrpg-theme] .ghrpg-card-art canvas { width: 72px; height: 72px; display: block; }
+:root[data-ghrpg-theme] [data-ghrpg-profile-part="campaign"] {
+  align-items: flex-start;
+  border-width: 2px;
+  gap: 12px;
+  padding: 10px !important;
+}
+:root[data-ghrpg-theme] [data-ghrpg-profile-part="campaign"] :is(a:has(.repo), .repo) {
+  font-family: var(--rpg-heading);
+  font-size: 16px;
+}
+:root[data-ghrpg-theme] [data-ghrpg-profile-part="journal-event"] {
+  border-inline-start: 3px double var(--rpg-gold);
+  padding-block: 3px;
+}
+:root[data-ghrpg-theme] .ghrpg-sheet-section progress {
+  appearance: none;
+  height: 11px;
+  border: 1px solid var(--rpg-gold);
+  background: var(--rpg-paper);
+}
+:root[data-ghrpg-theme] .ghrpg-sheet-section progress::-webkit-progress-bar { background: var(--rpg-paper); }
+:root[data-ghrpg-theme] .ghrpg-sheet-section progress::-webkit-progress-value { background: #578b50; }
+:root[data-ghrpg-theme][data-ghrpg-pixel="full"] :is(.ghrpg-overworld, [data-ghrpg-profile-part="sheet"], [data-ghrpg-profile-part="journal"], [data-ghrpg-profile-part="campaign"]) {
+  box-shadow: 0 2px 0 var(--rpg-line), inset 0 0 0 3px var(--rpg-surface);
+}
+:root[data-ghrpg-theme="dark"] .ghrpg-portrait { background: linear-gradient(#34475b, #547265 70%, #354f40 70%); }
+@media (max-width: 650px) {
+  :root[data-ghrpg-theme] .ghrpg-card-art { flex-basis: 58px; }
+  :root[data-ghrpg-theme] .ghrpg-card-art canvas { width: 56px; height: 56px; }
+}

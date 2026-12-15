@@ -55,7 +55,7 @@ function field(parent, key, value) {
 }
 
 function campaign(data, page, settings) {
-  const root = panel(label(settings, "Repository overview", "Adventure Campaign"));
+  const root = panel(label(settings, "Repository overview", "Adventure Campaign"), "ghrpg-campaign-panel");
   const content = element("div", "ghrpg-body");
   content.append(element("h3", "", data.name));
   const fields = element("dl", "ghrpg-fields ghrpg-campaign-fields");
@@ -69,7 +69,7 @@ function campaign(data, page, settings) {
     { label: "All milestones", path: `${prefix}/milestones` }
   ]);
   field(fields, label(settings, "Release history", "Achievements"), [...data.releases, { label: "All releases", path: `${prefix}/releases` }]);
-  field(fields, "Recent commits", [...data.commits, { label: "Commit history", path: data.history }]);
+  field(fields, "Recent activity", [...data.commits.slice(0, 1), { label: "Commit history", path: data.history }]);
   if (data.stars) field(fields, label(settings, "Stars", "Reputation"), [{ label: data.stars, path: `${prefix}/stargazers` }]);
   if (data.forks) field(fields, "Forks", [{ label: data.forks, path: `${prefix}/forks` }]);
   content.append(fields);
