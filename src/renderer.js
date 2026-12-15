@@ -130,6 +130,7 @@ export class Renderer {
     }
     if (settings.terminology) {
       for (const link of document.querySelectorAll("a[data-tab-item], a[href$='/releases'], a[href$='/branches'], a[href$='/graphs/contributors'], a[href$='/milestones']")) {
+        if (link.closest(".markdown-body, article, [data-ghrpg-owned], [contenteditable=true]")) continue;
         const parent = link.querySelector('[data-component="text"]') ?? link;
         for (const node of parent.childNodes) {
           if (node.nodeType !== Node.TEXT_NODE || !Object.hasOwn(rename, node.data.trim()) || this.#renamed.get(node)?.applied === node.data) continue;

@@ -196,8 +196,12 @@ export class AdventureMap {
     const signature = JSON.stringify([settings.map, settings.terminology, settings.intensity,
       dataSignature, calendar.years.map(link => [link.id, link.className])]);
     const current = this.#current;
-    if (current?.calendar.table === calendar.table && current.calendar.graph === calendar.graph && current.signature === signature && current.root.isConnected
-        && calendar.years.every((node, index) => node === current.calendar.years[index])) return;
+    const expectedAnchor = settings.map && pinAnchor?.isConnected ? pinAnchor : calendar.graph;
+    if (current?.calendar.table === calendar.table && current.calendar.graph === calendar.graph
+        && current.calendar.anchor === calendar.anchor && current.anchor === expectedAnchor
+        && current.signature === signature && current.root.isConnected
+        && calendar.years.every((node, index) => node === current.calendar.years[index])
+        && calendar.cells.every((cell, index) => cell.element === current.calendar.cells[index]?.element)) return;
     const focused = current?.root.contains(document.activeElement);
     this.clear();
     if (settings.map && this.#staleYear?.table === calendar.table && this.#staleYear.dataSignature === dataSignature) return;
@@ -243,7 +247,7 @@ export class AdventureMap {
     }
     anchor.before(section);
     if (!section.isConnected) return;
-    this.#current = { root: section, calendar, signature };
+    this.#current = { root: section, calendar, signature, anchor };
     if (rendered) alignNativeCalendar(calendar, this.#current);
     if (refocusYear) controls.querySelector("select")?.focus({ preventScroll: true });
     else if (focused) button.focus();

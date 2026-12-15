@@ -92,6 +92,12 @@ PAGES = {
     f"/fernsmith/toolkit/commit/{COMMIT}": COMMIT_PAGE,
     "/fernsmith/toolkit/pull/13": PR_PAGE,
     "/fernsmith/toolkit/releases": RELEASE,
+    "/login": '<!doctype html><html data-color-mode="light"><head><meta charset="utf-8"></head><body><main><form><label>Username<input name="login"></label><label>Password<input type="password" name="password"></label><button>Sign in</button></form></main></body></html>',
+    **{path: fixture('<div class="Box"><button>Native action</button><input aria-label="Native input"></div>')
+       for path in ["/explore", "/search", "/notifications", "/settings/profile",
+                    "/fernsmith/toolkit/actions", "/fernsmith/toolkit/projects", "/fernsmith/toolkit/wiki",
+                    "/fernsmith/toolkit/discussions", "/fernsmith/toolkit/security", "/fernsmith/toolkit/pulse",
+                    "/fernsmith/toolkit/settings", "/fernsmith/toolkit/unknown-view"]},
 }
 
 def capture(surface, filename):
@@ -244,6 +250,13 @@ with sync_playwright() as playwright, tempfile.TemporaryDirectory() as directory
     page.set_viewport_size({"width": 1536, "height": 1024})
     page.locator("h1").click()
     capture(page, "profile.png")
+    popup.get_by_label("Pixel art", exact=True).select_option("off")
+    expect(page.locator(".ghrpg-portrait canvas")).to_have_count(0)
+    expect(page.locator(".ghrpg-card-art")).to_have_count(0)
+    expect(page.locator(".ghrpg-world-canvas")).to_be_visible()
+    popup.get_by_label("Pixel art", exact=True).select_option("full")
+    expect(page.locator(".ghrpg-portrait canvas")).to_have_count(1)
+    expect(page.locator(".ghrpg-card-art").first).to_be_visible()
     featured_date = page.locator('.ghrpg-world-day[data-count="12"]').nth(8)
     featured_date.click()
     expect(page.locator(".ghrpg-world-tooltip")).to_be_visible()
@@ -283,7 +296,8 @@ with sync_playwright() as playwright, tempfile.TemporaryDirectory() as directory
     for path in ["/fernsmith/toolkit/issues/12", f"/fernsmith/toolkit/commit/{COMMIT}", f"/fernsmith/toolkit/commit/{COMMIT}",
                  "/fernsmith/toolkit/pull/13", "/fernsmith/toolkit/releases"]:
         page.goto("https://github.com" + path)
-        page.wait_for_function("document.documentElement.hasAttribute('data-ghrpg-theme')")
+        # Early theme application is not an acknowledgement of local XP storage.
+        expect(page.locator("html")).to_have_attribute("data-ghrpg-evidence-status", "recorded")
     page.goto("https://github.com/fernsmith")
     expect(page.get_by_text("105 XP · local estimate")).to_be_visible()
     for achievement in ["First Adventure", "Quest Complete", "Party Player", "Bug Slayer", "Loremaster", "Master Artificer"]:
@@ -466,6 +480,58 @@ with sync_playwright() as playwright, tempfile.TemporaryDirectory() as directory
     expect(page.locator("react-app[app-name='code-view']")).to_be_visible()
     popup.get_by_label("Immersive layout").check()
     expect(page.locator("[data-ghrpg-campaign-shell]")).to_have_attribute("data-ghrpg-campaign-shell", "sidebar")
+    # Full-site smoke checks: existing native controls stay usable in both themes.
+    matrix = {
+        "/explore": "explore", "/search": "search", "/notifications": "notifications",
+        "/settings/profile": "settings", "/fernsmith/toolkit/actions": "actions",
+        "/fernsmith/toolkit/projects": "projects", "/fernsmith/toolkit/wiki": "wiki",
+        "/fernsmith/toolkit/discussions": "discussions", "/fernsmith/toolkit/security": "security",
+        "/fernsmith/toolkit/pulse": "insights", "/fernsmith/toolkit/settings": "settings",
+        "/fernsmith/toolkit/unknown-view": "repository",
+    }
+    measurements = []
+    for mode in ["light", "dark"]:
+        popup.get_by_label("Theme", exact=True).select_option(mode)
+        for path, zone in matrix.items():
+            page.goto("https://github.com" + path)
+            expect(page.locator("html")).to_have_attribute("data-ghrpg-site", zone)
+            expect(page.locator("html")).to_have_attribute("data-ghrpg-theme", mode)
+            expect(page.get_by_role("button", name="Native action")).to_be_visible()
+            page.get_by_role("textbox", name="Native input").fill("native input works")
+            expect(page.get_by_role("textbox", name="Native input")).to_have_value("native input works")
+            expect(page.locator(".ghrpg-zone-banner")).to_have_count(0 if zone == "repository" else 1)
+            for width in [390, 1536]:
+                page.set_viewport_size({"width": width, "height": 850})
+                assert page.evaluate("""() => [...document.querySelectorAll('.ghrpg-zone-banner')].every(node => {
+                    const r = node.getBoundingClientRect();
+                    return r.left >= -1 && r.right <= innerWidth + 1;
+                })"""), (path, mode, width)
+            measurements.append({"route": path, "theme": mode, **page.evaluate("""() => {
+                const d = document.documentElement.dataset;
+                return {refreshCount: Number(d.ghrpgRefreshCount), calendarReads: Number(d.ghrpgCalendarReads),
+                        lastRenderMs: Number(d.ghrpgLastRenderMs), maxRenderMs: Number(d.ghrpgMaxRenderMs)};
+            }""")})
+    if SCREENSHOTS:
+        Path(SCREENSHOTS).mkdir(exist_ok=True, parents=True)
+        (Path(SCREENSHOTS) / "qa-render-diagnostics.json").write_text(json.dumps(measurements, indent=2) + "\n")
+    # Authentication must remain untouched, including a same-document transition.
+    page.goto("https://github.com/login")
+    expect(page.locator("html")).to_have_attribute("data-ghrpg-route", "auth")
+    expect(page.locator("[data-ghrpg-theme], [data-ghrpg-owned]")).to_have_count(0)
+    expect(page.locator("html")).to_have_attribute("data-color-mode", "light")
+    expect(page.get_by_role("button", name="Sign in")).to_be_visible()
+    page.goto("https://github.com/fernsmith/toolkit")
+    expect(page.locator(".ghrpg-campaign-rail")).to_be_visible()
+    page.evaluate("""() => {
+        history.pushState({}, '', '/login');
+        document.querySelector('main').replaceChildren();
+        const button = document.createElement('button');
+        button.textContent = 'Native sign in';
+        document.querySelector('main').append(button);
+    }""")
+    expect(page.locator("html")).to_have_attribute("data-ghrpg-route", "auth")
+    expect(page.locator("[data-ghrpg-theme], [data-ghrpg-owned]")).to_have_count(0)
+    expect(page.get_by_role("button", name="Native sign in")).to_be_visible()
     assert not errors, errors
     context.close()
     print(f"Chromium ({'DOM harness' if DOM_ONLY else 'unpacked extension'}) passed profile and map, popup and restoration, SPA navigation, quests, XP, import, export, and reset.")

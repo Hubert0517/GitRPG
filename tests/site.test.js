@@ -15,3 +15,12 @@ test("site zone classification does not assume unverified repository identity", 
   assert.equal(siteZone("/person/repo", { slug: "person/repo" }), "archive");
   assert.equal(siteZone("/person", { type: "profile" }), "profile");
 });
+
+test("native repository insights aliases and authentication take precedence", () => {
+  for (const view of ["pulse", "graphs", "network", "community"]) {
+    assert.equal(siteZone("/person/repo/" + view, { slug: "person/repo", view }), "insights");
+  }
+  for (const path of ["/login", "/sessions/two-factor", "/password_reset", "/oauth/authorize"]) {
+    assert.equal(siteZone(path, { slug: "fake/repo", view: "actions" }), "auth");
+  }
+});

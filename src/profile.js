@@ -27,18 +27,21 @@ function languageSummary(cards) {
 function sheetHeader(page, settings) {
   const head = make("header", "ghrpg-sheet-head");
   const title = make("h2", "ghrpg-sheet-title", settings.terminology ? "Adventurer Profile" : "Profile overview");
-  title.prepend(pixelIcon("standard", 21));
+  if (settings.intensity !== "off") title.prepend(pixelIcon("standard", 21));
   const portrait = make("div", "ghrpg-portrait");
-  const sprite = pixelIcon("adventurer", 96, true);
-  sprite.setAttribute("aria-hidden", "false");
-  sprite.setAttribute("role", "img");
-  sprite.setAttribute("aria-label", "Pixel-art adventurer in a forest");
-  portrait.append(sprite);
+  if (settings.intensity !== "off") {
+    const sprite = pixelIcon("adventurer", 96, true);
+    sprite.setAttribute("aria-hidden", "false");
+    sprite.setAttribute("role", "img");
+    sprite.setAttribute("aria-label", "Pixel-art adventurer in a forest");
+    portrait.append(sprite);
+  }
   if (page.self) {
     const className = settings.terminology ? settings.character : classes[settings.character];
     portrait.append(make("span", "ghrpg-class-caption", className));
   }
-  head.append(title, portrait);
+  head.append(title);
+  if (portrait.childElementCount) head.append(portrait);
   return head;
 }
 
@@ -59,7 +62,7 @@ function sheetStats(page, settings, progress, languages) {
       const earned = make("ul", "ghrpg-awards");
       for (const [index, achievement] of progress.earned.entries()) {
         const item = make("li", "", achievement);
-        item.prepend(pixelIcon(index % 2 ? "castle" : "standard", 14));
+        if (settings.intensity !== "off") item.prepend(pixelIcon(index % 2 ? "castle" : "standard", 14));
         earned.append(item);
       }
       row.append(earned);
@@ -110,9 +113,9 @@ export class ProfileView {
       const progress = progression(ledger, page.owner);
       const languages = languageSummary(cards);
       native.set(sidebar, "sheet");
-      this.#add(sidebar, "head", JSON.stringify([page.owner, page.self, settings.character, settings.terminology]),
+      this.#add(sidebar, "head", JSON.stringify([page.owner, page.self, settings.character, settings.terminology, settings.intensity]),
         () => sheetHeader(page, settings), (target, node) => target.prepend(node), additions);
-      this.#add(sidebar, "stats", JSON.stringify([page.owner, page.self, settings.xp, progress, languages]),
+      this.#add(sidebar, "stats", JSON.stringify([page.owner, page.self, settings.xp, settings.intensity, progress, languages]),
         () => sheetStats(page, settings, progress, languages), (target, node) => target.append(node), additions);
     }
     if (pins) {
@@ -136,6 +139,7 @@ export class ProfileView {
       native.set(card, "campaign");
       const title = card.querySelector("a:has(.repo), .repo") ?? card.querySelector("a");
       const visibility = card.querySelector(".Label") ? "" : ["public", "private", "internal"].find(value => card.classList.contains(value));
+      if (settings.intensity === "off") continue;
       this.#add(card, "card", JSON.stringify([title?.getAttribute("href"), visibility]), () => {
         const art = make("div", "ghrpg-card-art");
         art.append(campaignIcon(hashSeed(title?.getAttribute("href") ?? title?.textContent.trim() ?? "")));
@@ -170,9 +174,9 @@ export class ProfileView {
         if (!type) continue;
         native.set(action, "journal-event");
         const [, name, icon] = type;
-        this.#add(action, "event", `${name}:${settings.terminology}`, () => {
+        this.#add(action, "event", `${name}:${settings.terminology}:${settings.intensity}`, () => {
           const marker = make("span", "ghrpg-journal-marker", settings.terminology ? name : "");
-          marker.prepend(pixelIcon(icon, 16));
+          if (settings.intensity !== "off") marker.prepend(pixelIcon(icon, 16));
           return marker;
         }, (target, node) => target.prepend(node), additions);
       }

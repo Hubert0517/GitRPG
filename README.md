@@ -74,3 +74,7 @@ The theme initializes earlier, repeated mutation-driven renders are coalesced, a
 ### Art and animation polish (v1.5)
 
 Explore illustrated area banners, a day/night Guild Hall, an updated twilight palette and restrained hover/focus effects. Full pixel detail enables area illustrations; subtle/off reduces decorative art. Motion respects both the popup toggle and system reduced-motion preferences. The contribution map keeps its original readable terrain palette. No continuous animation loop or external artwork requests are used.
+
+### Reliability and QA (v1.6)
+
+Authentication pages stay native. The extension checks map source identity during dynamic updates and restores the native interface on rendering failures. Pixel art Off suppresses decorative profile artwork, while the separate Adventure map toggle controls the functional calendar visualization. Browser fixtures check native controls across secondary routes, both themes, and narrow/wide viewports. The screenshot artifact includes `qa-render-diagnostics.json` for local render timings. These are fixture measurements, not live-page benchmarks. Use only a successful CI package for installation.

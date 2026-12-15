@@ -27,6 +27,7 @@ export function siteZone(path, page = {}) {
     if (!page.view || ["tree", "blob", "commit", "commits", "branches", "tags"].includes(page.view)) return "archive";
     if (page.view === "issues") return "quests";
     if (["pull", "pulls"].includes(page.view)) return "pulls";
+    if (["pulse", "graphs", "network", "community"].includes(page.view)) return "insights";
     return Object.hasOwn(zones, page.view) ? page.view : "repository";
   }
   if (!first || first === "dashboard" || first === "feed") return "dashboard";

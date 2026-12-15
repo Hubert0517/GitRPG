@@ -3,6 +3,7 @@ import { route, evidence } from "./github.js";
 import { calendarData } from "./calendar.js";
 import { ThemeEngine } from "./theme.js";
 import { Renderer } from "./renderer.js";
+import { siteZone } from "./site.js";
 
 function boot() {
   const renderer = new Renderer();
@@ -11,6 +12,9 @@ function boot() {
   const media = matchMedia("(prefers-color-scheme: dark)");
   const navigationEvents = ["popstate", "turbo:load", "turbo:render", "turbo:frame-load", "pjax:end"];
   const seenEvidence = new Set();
+  let evidenceEpoch = 0;
+  let evidencePending = 0;
+  let evidenceResult = "none";
   let settings;
   let ledger = {};
   let active = false;
@@ -52,7 +56,19 @@ function boot() {
         href = location.href;
         observedAt = Date.now();
         seenEvidence.clear();
+        evidenceEpoch++;
+        evidencePending = 0;
+        evidenceResult = "none";
         calendarDirty = true;
+      }
+      // Authentication screens must remain native, even on SPA navigation.
+      if (siteZone(location.pathname) === "auth") {
+        renderer.clear();
+        theme.clear();
+        root.dataset.ghrpgRoute = "auth";
+        root.dataset.ghrpgMapStatus = "not-profile";
+        root.dataset.ghrpgEvidenceStatus = "disabled";
+        return;
       }
       theme.apply(settings, media.matches);
       const page = route();
@@ -76,12 +92,37 @@ function boot() {
         : !settings.map ? "disabled"
         : !calendar ? "calendar-unavailable"
         : document.querySelector(".ghrpg-world-canvas") ? "rendered" : "render-pending";
-      if (!settings.xp) return;
+      if (!settings.xp) {
+        root.dataset.ghrpgEvidenceStatus = "disabled";
+        return;
+      }
       const events = evidence(page, calendar).filter(event => !seenEvidence.has(JSON.stringify(event)));
       if (events.length) {
-        for (const event of events) seenEvidence.add(JSON.stringify(event));
-        chrome.runtime.sendMessage({ type: "evidence", events, observedAt }).catch(console.error);
-      }
+        const batch = events.slice(0, 30);
+        const keys = batch.map(event => JSON.stringify(event));
+        for (const key of keys) seenEvidence.add(key);
+        const epoch = evidenceEpoch;
+        const url = href;
+        evidencePending++;
+        root.dataset.ghrpgEvidenceStatus = "pending";
+        const finish = result => {
+          if (!active || epoch !== evidenceEpoch || url !== location.href) return;
+          evidencePending--;
+          evidenceResult = result;
+          if (result === "error") for (const key of keys) seenEvidence.delete(key);
+          root.dataset.ghrpgEvidenceStatus = !settings.xp ? "disabled" : evidencePending ? "pending" : evidenceResult;
+        };
+        chrome.runtime.sendMessage({ type: "evidence", events: batch, observedAt })
+          .then(response => finish(response?.value === true ? "recorded" : response?.error ? "error" : "rejected"),
+            error => { console.warn("GitRPG could not record local evidence.", error); finish("error"); });
+      } else root.dataset.ghrpgEvidenceStatus = evidencePending ? "pending" : evidenceResult;
+    } catch (error) {
+      // Prefer GitHub's native interface over a partially transformed page.
+      renderer.clear();
+      theme.clear();
+      root.dataset.ghrpgMapStatus = "render-error";
+      root.dataset.ghrpgEvidenceStatus = "error";
+      console.warn("GitRPG restored the native interface after a rendering error.", error);
     } finally {
       observer.takeRecords();
       lastRefresh = performance.now();
@@ -158,8 +199,11 @@ function boot() {
       renderer.clear();
     }
     theme.clear();
-    for (const key of ["ghrpgRoute", "ghrpgVersion", "ghrpgMapStatus", "ghrpgRefreshCount", "ghrpgCalendarReads", "ghrpgLastRenderMs", "ghrpgMaxRenderMs"]) delete root.dataset[key];
+    for (const key of ["ghrpgRoute", "ghrpgVersion", "ghrpgMapStatus", "ghrpgRefreshCount", "ghrpgCalendarReads", "ghrpgLastRenderMs", "ghrpgMaxRenderMs", "ghrpgEvidenceStatus"]) delete root.dataset[key];
     calendar = null;
+    evidenceEpoch++;
+    evidencePending = 0;
+    evidenceResult = "none";
     lastRefresh = -Infinity;
     refreshCount = calendarReads = maxRender = 0;
   }
@@ -169,7 +213,8 @@ function boot() {
     if (settings.enabled) {
       // The manifest runs at document_start: theme as soon as settings arrive,
       // but defer expensive DOM parsing until the document is ready.
-      theme.apply(settings, media.matches);
+      if (siteZone(location.pathname) === "auth") theme.clear();
+      else theme.apply(settings, media.matches);
       if (document.readyState === "loading") return;
       activate();
       schedule(true);
