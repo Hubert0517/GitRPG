@@ -78,3 +78,7 @@ Explore illustrated area banners, a day/night Guild Hall, an updated twilight pa
 ### Reliability and QA (v1.6)
 
 Authentication pages stay native. The extension checks map source identity during dynamic updates and restores the native interface on rendering failures. Pixel art Off suppresses decorative profile artwork, while the separate Adventure map toggle controls the functional calendar visualization. Browser fixtures check native controls across secondary routes, both themes, and narrow/wide viewports. The screenshot artifact includes `qa-render-diagnostics.json` for local render timings. These are fixture measurements, not live-page benchmarks. Use only a successful CI package for installation.
+
+### v1.6.1 hotfix
+
+Theme changes on loaded pages now synchronize the palette and scene artwork in one rendering frame while retaining early startup styling. Use the latest successful CI package.

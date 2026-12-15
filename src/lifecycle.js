@@ -211,11 +211,13 @@ function boot() {
   function apply() {
     if (!settings) return;
     if (settings.enabled) {
-      // The manifest runs at document_start: theme as soon as settings arrive,
-      // but defer expensive DOM parsing until the document is ready.
-      if (siteZone(location.pathname) === "auth") theme.clear();
-      else theme.apply(settings, media.matches);
-      if (document.readyState === "loading") return;
+      // Apply the early skin only before the DOM is ready. Once ready,
+      // refresh applies both the theme and its artwork in the same frame.
+      if (document.readyState === "loading") {
+        if (siteZone(location.pathname) === "auth") theme.clear();
+        else theme.apply(settings, media.matches);
+        return;
+      }
       activate();
       schedule(true);
     } else deactivate();

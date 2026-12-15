@@ -194,6 +194,7 @@ export function areaScene(area = "lodge", mode = "light", detail = "full") {
   ctx.imageSmoothingEnabled = false;
   if (sceneCache.has(key)) {
     ctx.drawImage(sceneCache.get(key), 0, 0);
+    canvas.dataset.ghrpgSceneMode = mode;
     return canvas;
   }
   const p = scenePalettes[mode] ?? scenePalettes.light;
@@ -255,8 +256,12 @@ export function areaScene(area = "lodge", mode = "light", detail = "full") {
     const source = document.createElement("canvas");
     source.width = canvas.width;
     source.height = canvas.height;
-    source.getContext("2d")?.drawImage(canvas, 0, 0);
-    sceneCache.set(key, source);
+    const sourceContext = source.getContext("2d");
+    if (sourceContext) {
+      sourceContext.drawImage(canvas, 0, 0);
+      sceneCache.set(key, source);
+    }
   }
+  canvas.dataset.ghrpgSceneMode = mode;
   return canvas;
 }

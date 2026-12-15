@@ -426,23 +426,30 @@ with sync_playwright() as playwright, tempfile.TemporaryDirectory() as directory
     popup.locator("#theme").select_option("light")
     expect(page.locator("html")).to_have_attribute("data-ghrpg-theme", "light")
     expect(page.locator(".ghrpg-hall-landscape")).to_have_count(1)
+    expect(page.locator(".ghrpg-hall-landscape")).to_have_attribute("data-ghrpg-scene-mode", "light")
     day_art = page.locator(".ghrpg-hall-landscape").evaluate("(c) => c.toDataURL()")
+    assert page.locator(".ghrpg-hall-landscape").evaluate("(c) => Array.from(c.getContext('2d').getImageData(0, 0, 1, 1).data)") == [130, 180, 196, 255]
     popup.locator("#theme").select_option("dark")
     expect(page.locator("html")).to_have_attribute("data-ghrpg-theme", "dark")
     expect(page.locator(".ghrpg-hall-landscape")).to_have_count(1)
+    expect(page.locator(".ghrpg-hall-landscape")).to_have_attribute("data-ghrpg-scene-mode", "dark")
     night_art = page.locator(".ghrpg-hall-landscape").evaluate("(c) => c.toDataURL()")
+    assert page.locator(".ghrpg-hall-landscape").evaluate("(c) => Array.from(c.getContext('2d').getImageData(0, 0, 1, 1).data)") == [32, 43, 76, 255]
     assert night_art != day_art
     capture(page, "guild-hall-night.png")
     popup.locator("#intensity").select_option("off")
     expect(page.locator(".ghrpg-hall-landscape")).to_have_count(0)
     popup.locator("#intensity").select_option("full")
     expect(page.locator(".ghrpg-hall-landscape")).to_have_count(1)
+    expect(page.locator(".ghrpg-hall-landscape")).to_have_attribute("data-ghrpg-scene-mode", "dark")
     assert page.locator(".ghrpg-hall-landscape").evaluate("(c) => c.toDataURL()") == night_art
     page.emulate_media(reduced_motion="reduce")
     assert page.locator(".ghrpg-hall-link").first.evaluate("(a) => getComputedStyle(a).transitionDuration") == "0s"
     page.emulate_media(reduced_motion="no-preference")
     popup.locator("#theme").select_option("light")
     expect(page.locator("html")).to_have_attribute("data-ghrpg-theme", "light")
+    expect(page.locator(".ghrpg-hall-landscape")).to_have_attribute("data-ghrpg-scene-mode", "light")
+    assert page.locator(".ghrpg-hall-landscape").evaluate("(c) => c.toDataURL()") == day_art
     popup.get_by_label("Immersive layout").uncheck()
     expect(page.locator(".ghrpg-guild-hall")).to_have_count(0)
     expect(page.get_by_role("button", name="Native dashboard action")).to_be_visible()
@@ -500,6 +507,8 @@ with sync_playwright() as playwright, tempfile.TemporaryDirectory() as directory
             page.get_by_role("textbox", name="Native input").fill("native input works")
             expect(page.get_by_role("textbox", name="Native input")).to_have_value("native input works")
             expect(page.locator(".ghrpg-zone-banner")).to_have_count(0 if zone == "repository" else 1)
+            if zone != "repository":
+                expect(page.locator(".ghrpg-zone-scene")).to_have_attribute("data-ghrpg-scene-mode", mode)
             for width in [390, 1536]:
                 page.set_viewport_size({"width": width, "height": 850})
                 assert page.evaluate("""() => [...document.querySelectorAll('.ghrpg-zone-banner')].every(node => {
